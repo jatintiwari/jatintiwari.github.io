@@ -137,6 +137,9 @@ button {
             font-style: italic;
             font-size: 0.86rem;
             color: #555;
+            white-space: nowrap;
+            /* Room for italic glyph overhang so the last letter isn't clipped at the right edge in print */
+            padding-right: 0.3em;
         }
 
         .job-position {
@@ -199,6 +202,9 @@ button {
         .period-badge {
             font-style: italic;
             color: #555;
+            white-space: nowrap;
+            /* Room for italic glyph overhang so the last letter isn't clipped at the right edge in print */
+            padding-right: 0.3em;
         }
     }
 
