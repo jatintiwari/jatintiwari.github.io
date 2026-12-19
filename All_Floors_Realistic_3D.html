@@ -1067,13 +1067,13 @@
 
       function addGFDining6Seater(B, yB, wh) {
         // Rotated 90° (North-South) Calibrated 6-Seater Dining Set (5'-6" N-S × 3'-0" E-W, H = 2'-5.5" / 75cm)
-        // Woven dining rug rotated 90° (6'-6" E-W × 8'-6" N-S, X: 9.55..16.05, Z: 17.10..25.60)
-        // Leaves generous 5'-2" unobstructed avenue along Under-Stair Storage from Main Door to Kitchen!
-        B.box(9.55, yB + 0.008, 17.10, 16.05, yB + 0.028, 25.60, C.juteBorder, null, false);
-        B.box(9.71, yB + 0.028, 17.26, 15.89, yB + 0.044, 25.44, C.towelCream, null, false);
+        // Placed closer to Under-Stair Storage leaving exact 3'-0" clear walkway (X: 4.375..7.38) to West chair backs!
+        // Woven dining rug (5'-4" E-W × 8'-6" N-S, X: 7.38..12.62, Z: 17.10..25.60)
+        B.box(7.38, yB + 0.008, 17.10, 12.62, yB + 0.028, 25.60, C.juteBorder, null, false);
+        B.box(7.52, yB + 0.028, 17.26, 12.48, yB + 0.044, 25.44, C.towelCream, null, false);
 
-        // Calibrated 6-Seater Warm Oak Dining Table: 3'-0" E-W (X: 11.30..14.30) × 5'-6" N-S (Z: 18.60..24.10), H = 2'-5.5" (75cm)
-        const tx0 = 11.30, tx1 = 14.30, tz0 = 18.60, tz1 = 24.10, th = 2.46;
+        // Calibrated 6-Seater Warm Oak Dining Table: 3'-0" E-W (X: 8.50..11.50) × 5'-6" N-S (Z: 18.60..24.10), H = 2'-5.5" (75cm)
+        const tx0 = 8.50, tx1 = 11.50, tz0 = 18.60, tz1 = 24.10, th = 2.46;
         const cxMid = (tx0 + tx1) / 2, czMid = (tz0 + tz1) / 2;
         B.box(tx0, yB + th - 0.095, tz0, tx1, yB + th, tz1, C.oakCounter, C.oakTop);
         // Slim matte-black architectural sled legs & apron (rotated 90° near N & S ends)
@@ -2800,13 +2800,13 @@
         B.addDoorDim([4.59, yB + 7.25, 31.55], [4.59, yB + 7.25, 33.55], "D3 2'-0\"×7'-0\"");
         B.addDoorDim([0.375, yB + 0.18, 31.72], [2.40, yB + 0.18, 31.72], "2'-0\" WALL LEFT (N)");
         B.addDoorDim([4.20, yB + 0.18, 33.55], [4.20, yB + 0.18, 37.60], "4'-1\" WALL LEFT (E)");
-        // Ground Floor Rotated 90° Calibrated 6-Seater Dining Dimensions (5'-6" N-S × 3'-0" E-W, 5'-8" Clear Kitchen Path!)
-        B.addDoorDim([11.30, yB + 2.70, 18.60], [11.30, yB + 2.70, 24.10], "6-SEATER 5'-6\" L (N-S)");
-        B.addDoorDim([11.30, yB + 2.70, 18.60], [14.30, yB + 2.70, 18.60], "DINING 3'-0\" W");
-        B.addDoorDim([4.375, yB + 0.22, 21.35], [10.18, yB + 0.22, 21.35], "5'-9\" KITCHEN PATH (W)");
-        B.addDoorDim([15.42, yB + 0.22, 21.35], [22.125, yB + 0.22, 21.35], "6'-8\" LEFT (E)");
-        B.addDoorDim([12.80, yB + 0.22, 12.70], [12.80, yB + 0.22, 17.48], "4'-9\" CLEAR TO D4 (N)");
-        B.addDoorDim([12.80, yB + 0.22, 25.22], [12.80, yB + 0.22, 29.17], "3'-11\" CLEAR TO SLIDER (S)");
+        // Ground Floor Rotated 90° Calibrated 6-Seater Dining Dimensions (5'-6" N-S × 3'-0" E-W, Exact 3'-0" Clear From Storage!)
+        B.addDoorDim([8.50, yB + 2.70, 18.60], [8.50, yB + 2.70, 24.10], "6-SEATER 5'-6\" L (N-S)");
+        B.addDoorDim([8.50, yB + 2.70, 18.60], [11.50, yB + 2.70, 18.60], "DINING 3'-0\" W");
+        B.addDoorDim([4.375, yB + 0.22, 21.35], [7.38, yB + 0.22, 21.35], "3'-0\" CLEAR FROM STORAGE");
+        B.addDoorDim([12.62, yB + 0.22, 21.35], [22.125, yB + 0.22, 21.35], "9'-6\" OPEN SPACE (E)");
+        B.addDoorDim([10.00, yB + 0.22, 12.70], [10.00, yB + 0.22, 17.48], "4'-9\" CLEAR (N)");
+        B.addDoorDim([10.00, yB + 0.22, 25.22], [10.00, yB + 0.22, 29.17], "3'-11\" CLEAR TO SLIDER (S)");
         // Guest Room Urban Ladder Flipped 3+2+1 Sofa True Dimensions + Remaining Space
         B.addDoorDim([10.80, yB + 7.25, 30.50], [10.80, yB + 7.25, 33.00], "D2 OP 2'-6\"");
         B.addDoorDim([20.40, yB + 3.55, 30.80], [20.40, yB + 3.55, 37.69], "OPHELIA 6'-11\"×3'-3\"");
@@ -4111,6 +4111,7 @@
         addHoneyRing(5.60, y1 + 7.40, 1.60, 1.86, 41.88, 41.98);
         addHoneyRing(4.78, y2 + 6.00, 2.36, 2.62, 30.03, 30.13);
       }
+
 
 
 
