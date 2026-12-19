@@ -2,8 +2,8 @@
 <html lang="en" class="light">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Building 3D Explorer — All Floors (Rev 13)</title>
   <style>
     :root {
@@ -134,16 +134,7 @@
       const glCanvas = document.getElementById('glCanvas');
       const lblCanvas = document.getElementById('lblCanvas');
       const ctx2d = lblCanvas.getContext('2d');
-      const gl = glCanvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: false })
-        || glCanvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false })
-        || glCanvas.getContext('experimental-webgl');
-      if (!gl) {
-        const msg = document.createElement('div');
-        msg.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:15px;color:#0f172a;background:#cfe6fa;z-index:99;';
-        msg.textContent = 'WebGL is disabled or unavailable in this browser (e.g., iOS Lockdown Mode or restricted preview). Please open this link in Safari or Chrome.';
-        document.body.appendChild(msg);
-        return;
-      }
+      const gl = glCanvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: false });
       const FL_H = 10 + 7 / 12;
 
       const floorMeta = {
@@ -1332,12 +1323,23 @@
                 const i1 = [cx + R * Math.cos(a1), Math.min(yMaxW, cy + R * Math.sin(a1))];
                 const o0 = outerRayPt(Math.cos(a0), Math.sin(a0));
                 const o1 = outerRayPt(Math.cos(a1), Math.sin(a1));
-                const area = (o0[0] - i0[0]) * (o1[1] - i0[1]) - (o0[1] - i0[1]) * (o1[0] - i0[0]);
-                if (Math.abs(area) > 1e-4) {
-                  // Front (+Z) exterior face, Back (-Z) interior face
-                  this.poly([[i0[0], i0[1], t1], [o0[0], o0[1], t1], [o1[0], o1[1], t1], [i1[0], i1[1], t1]], posCol, null, false);
-                  this.poly([[i1[0], i1[1], t0], [o1[0], o1[1], t0], [o0[0], o0[1], t0], [i0[0], i0[1], t0]], negCol, null, false);
-                }
+                // Emit clean non-degenerate triangles (avoid duplicate-vertex zero normals at 12/3/6/9 o'clock tangents!)
+                const pushSpandrel = (a, b, c, d, z, col, flip) => {
+                  const n = flip ? [0, 0, -1] : [0, 0, 1];
+                  const t1a = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+                  const t2a = (c[0] - a[0]) * (d[1] - a[1]) - (c[1] - a[1]) * (d[0] - a[0]);
+                  const p = (v) => [v[0], v[1], z];
+                  if (Math.abs(t1a) > 1e-4) {
+                    if (flip) this.pushTri(this.opaque, p(a), p(c), p(b), n, col, 0);
+                    else this.pushTri(this.opaque, p(a), p(b), p(c), n, col, 0);
+                  }
+                  if (Math.abs(t2a) > 1e-4) {
+                    if (flip) this.pushTri(this.opaque, p(a), p(d), p(c), n, col, 0);
+                    else this.pushTri(this.opaque, p(a), p(c), p(d), n, col, 0);
+                  }
+                };
+                pushSpandrel(i0, o0, o1, i1, t1, posCol, false);
+                pushSpandrel(i0, o0, o1, i1, t0, negCol, true);
                 // Inner circular plaster reveal tunnel facing inward toward (cx, cy)
                 if (Math.hypot(i1[0] - i0[0], i1[1] - i0[1]) > 0.005) {
                   this.poly([[i1[0], i1[1], t0], [i0[0], i0[1], t0], [i0[0], i0[1], t1], [i1[0], i1[1], t1]], wCol, null, false);
@@ -3375,7 +3377,7 @@
         // 1st Floor Lobby Reading Nook + Big L-Shaped Bookshelves on Walls Adjoining Front Room!
         addFFReadingNook(B, yB, wh);
         addKingBed(B, 22.125, 35.28, yB, 'BD-3');
-        addTV(B, 9.18, 36.51, 10.43, 39.11, yB, wh);
+        addTV(B, 9.18, 35.85, 10.23, 39.45, yB, wh);
 
         B.labels.push(
           { p: [4.5, yB + 0.9, 4.0], text: 'GREY STYLED BATH', kind: 'room' },
@@ -3917,24 +3919,23 @@
           B.glowBox(lx - 0.20, y2 - 0.50, 42.85, lx + 0.20, y2 - 0.46, 43.25, C.ledWarm);
         }
 
-        // Warm Honey-Teak Exterior Frame Overlay around 1F Front Bedroom Window/Slider (X: 9.18..20.19)
+        // Warm Honey-Teak Exterior Frame Overlay around 1F Front Bedroom Window/Slider (X: 9.18..20.19 — unobstructed panoramic glass!)
         const wfZ0 = 41.78, wfZ1 = 41.94;
         B.box(9.12, y1 + 0.04, wfZ0, 9.38, y1 + 8.08, wfZ1, C.doorHoney, null, false, false, null, 6.0);
         B.box(19.98, y1 + 0.04, wfZ0, 20.24, y1 + 8.08, wfZ1, C.doorHoney, null, false, false, null, 6.0);
         B.box(9.12, y1 + 7.82, wfZ0, 20.24, y1 + 8.10, wfZ1, C.doorHoney, null, false, false, null, 6.0);
-        for (const mx of [12.85, 16.45]) {
-          B.box(mx - 0.10, y1 + 0.04, wfZ0, mx + 0.10, y1 + 7.82, wfZ1, C.doorHoney, null, false, false, null, 6.0);
-        }
         // Sculpted Warm Honey-Teak Circular Exterior Trim Ring framing the 1F Circular Bathroom Window (3'-6" dia, cx=5.60, cy=y1+7.40)!
         addCircularRing(B, 5.60, y1 + 7.40, 1.56, 1.82, wfZ0, wfZ1 + 0.04, C.doorHoney, 6.0);
         B.box(4.04, y1 + 7.36, wfZ0, 7.16, y1 + 7.44, wfZ1 + 0.02, C.doorHoney, null, false, false, null, 6.0);
 
-        // Built-in 1F Balcony Planter Trough + Lush Green Foliage + Potted Palm inside C-Curve + Kid-Safe Slim Bronze Rail
-        B.box(2.75, y1, fZ0 - 0.95, 18.80, y1 + 2.40, fZ0, WCOL, null, false);
-        B.box(2.90, y1 + 2.35, fZ0 - 0.85, 18.60, y1 + 2.46, fZ0 - 0.08, C.extSoil, null, false);
-        for (let bx = 3.45; bx <= 17.50; bx += 0.88) {
-          const j = Math.sin(bx * 3.7) * 0.14;
-          B.ellipsoid(bx, y1 + 2.95 + j, fZ0 - 0.45, 0.56, 0.58 + j, 0.44, (Math.round(bx) % 2 === 0) ? C.extTreeDk : C.extTreeMd, 8.0, 5, 4);
+        // Built-in 1F Balcony Planter Troughs (split cleanly around the 1F Front Bedroom sliding door X: 9.18..11.68!)
+        for (const [px0, px1] of [[2.75, 8.95], [12.15, 18.80]]) {
+          B.box(px0, y1, fZ0 - 0.95, px1, y1 + 2.40, fZ0, WCOL, null, false);
+          B.box(px0 + 0.14, y1 + 2.35, fZ0 - 0.85, px1 - 0.14, y1 + 2.46, fZ0 - 0.08, C.extSoil, null, false);
+          for (let bx = px0 + 0.65; bx <= px1 - 0.65; bx += 0.88) {
+            const j = Math.sin(bx * 3.7) * 0.14;
+            B.ellipsoid(bx, y1 + 2.95 + j, fZ0 - 0.45, 0.56, 0.58 + j, 0.44, (Math.round(bx) % 2 === 0) ? C.extTreeDk : C.extTreeMd, 8.0, 5, 4);
+          }
         }
         // Accent Fan Palm standing inside the sweeping C-curve (signature detail from photo!)
         B.cylSeg([16.30, y1 + 2.40, 42.95], [16.30, y1 + 4.30, 42.95], 0.14, 0.10, 6, C.extPalmTrk, 6.0);
@@ -4586,6 +4587,7 @@
         addHoneyRing(5.60, y1 + 7.40, 1.60, 1.86, 41.88, 41.98);
         addHoneyRing(4.78, y2 + 6.00, 2.36, 2.62, 30.03, 30.13);
       }
+
 
 
 
