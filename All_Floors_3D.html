@@ -153,7 +153,7 @@
         greengf:  { target: [17.75, 3.55, -6.20], dist: 9.4,  yaw: 0.28,  pitch: 0.24, info: "Ground Floor Rear Bath (8'-6\"×5'-5\") · Sage Subway + Walnut Floor + Green Hex + Oak Vanity" },
         earthygf: { target: [2.38, 3.55, 35.10],  dist: 7.8,  yaw: 3.02,  pitch: 0.18, info: "Ground Floor Front Bath (4'-0\"×6'-1\") · Earthy Terracotta + Teak Vanity + Kilim Rug" },
         mandir:   { target: [19.80, 4.60, 28.20], dist: 13.8, yaw: -2.22, pitch: 0.28, info: "Right-Triangle Mandir (3'×3', Ceiling-High) · Full-Length Shutters Facing Kitchen" },
-        kitchen:  { target: [5.42, 3.80, 4.10],   dist: 9.7,  yaw: -0.02, pitch: 0.14, info: "Ground Floor Kitchen · Exact Fridge 2'-8.9\" × 6'-1.2\" × 2'-5\"" },
+        kitchen:  { target: [5.42, 3.80, 4.10],   dist: 9.7,  yaw: -0.02, pitch: 0.14, info: "Ground Floor Kitchen · Calibrated Fridge 2'-3\" × 2'-2\" × 5'-9\"" },
         bath:     { target: [4.55, 3.35, 3.20],   dist: 10.6, yaw: 0.24,  pitch: 0.27, info: "1st Floor Styled Rear Bath · 6'-2\" × 8'-5\" · Microcement + Oak + Matte Black" },
         gf:       { target: [11.25, 2.0, 19.5],   dist: 56,   yaw: -0.62, pitch: 0.72, info: "Ground Floor · Under-Stair Storage + Styled Kitchen + Green & Earthy Baths + Mandir" },
         ff:       { target: [11.25, 2.0, 20.9],   dist: 54,   yaw: -0.62, pitch: 0.72, info: "First Floor · Grey Rear Bath + Green Front Bath + 2 King Suites + Kid-Safe Balconies" },
@@ -2014,9 +2014,9 @@
         B.box(0.375, yB, 0.76, 4.16, yB + Math.min(wh, 3.2), 0.81, C.warmPlaster, null, false);
         B.box(6.66, yB, 0.76, 10.44, yB + Math.min(wh, 3.2), 0.81, C.warmPlaster, null, false);
 
-        // Exact Fridge constants: L = 2'-8.9" (2.7417 ft along Z), H = 6'-1.2" (6.10 ft), B = 2'-5" (2.4167 ft depth from East wall)
-        const zFr1 = 12.28, zFr0 = 12.28 - (2 + 8.9 / 12); // zFr0 = 9.5383 (Slab extended to 8'-10"!)
-        const xFr1 = 10.44, xFr0 = 10.44 - (2 + 5 / 12);   // xFr0 = 8.0233 (2'-5" depth!)
+        // Calibrated Standard Real-World Double-Door Refrigerator: 2'-3" W (68.5cm) × 2'-2" D (66cm) × 5'-9" H (175cm)
+        const zFr1 = 12.28, zFr0 = 12.28 - 2.25; // zFr0 = 10.03 (2'-3" wide along Z)
+        const xFr1 = 10.39, xFr0 = 10.39 - 2.17; // xFr0 = 8.22  (2'-2" counter-depth from East wall)
 
         // Cream subway tile backsplash (Y: 3.12 .. 5.08) on West wall & East counter wall up to Fridge (Z = zFr0)
         const bsTop = Math.min(wh, 5.08);
@@ -2105,22 +2105,25 @@
         B.box(9.07, yB + 2.83, 7.32, 10.28, yB + 3.79, 8.95, C.steel);
         B.box(9.04, yB + 2.93, 7.43, 9.08, yB + 3.68, 8.58, C.matteBlk);
 
-        // DOUBLE-DOOR REFRIGERATOR — Exact L × H × B: 2'-8.9" (2.742') × 6'-1.2" (6.10') × 2'-5" (2.417')!
-        const frH = Math.min(6 + 1.2 / 12, Math.max(3.2, wh - 0.12));
+        // CALIBRATED REAL-WORLD DOUBLE-DOOR REFRIGERATOR: 2'-3" W × 2'-2" D × 5'-9" H (68.5 × 66 × 175 cm)
+        const frH = Math.min(5.75, Math.max(3.2, wh - 0.12));
         const zFrMid = (zFr0 + zFr1) / 2;
-        // Main body (X: xFr0+0.12 .. 10.39, Z: zFr0 .. zFr1, Y: 0 .. frH)
-        B.box(xFr0 + 0.12, yB, zFr0, 10.39, yB + frH, zFr1, C.steel);
-        // Side-by-side double doors projecting to exact 2'-5" depth (xFr0 = 8.023)
-        B.box(xFr0, yB + 0.08, zFr0 + 0.03, xFr0 + 0.12, yB + frH - 0.04, zFrMid - 0.025, C.steel);
-        B.box(xFr0, yB + 0.08, zFrMid + 0.025, xFr0 + 0.12, yB + frH - 0.04, zFr1 - 0.03, C.steel);
-        B.box(xFr0 + 0.03, yB + 0.08, zFrMid - 0.025, xFr0 + 0.13, yB + frH - 0.04, zFrMid + 0.025, C.matteBlk, null, false);
+        const yFrSplit = Math.min(frH - 0.5, 3.98);
+        // Main stainless chassis (X: xFr0+0.10 .. 10.39, Z: zFr0 .. zFr1, Y: 0.04 .. frH)
+        B.box(xFr0 + 0.10, yB + 0.04, zFr0, 10.39, yB + frH, zFr1, C.steel);
+        // Subtle dark feet / base plinth
+        B.box(xFr0 + 0.14, yB, zFr0 + 0.06, 10.34, yB + 0.05, zFr1 - 0.06, C.matteBlk, null, false);
+        // Lower fresh-food door + upper freezer door (projecting to exact 2'-2" depth xFr0 = 8.22)
+        B.box(xFr0, yB + 0.08, zFr0 + 0.025, xFr0 + 0.10, yB + yFrSplit - 0.02, zFr1 - 0.025, C.steel);
+        B.box(xFr0, yB + yFrSplit + 0.02, zFr0 + 0.025, xFr0 + 0.10, yB + frH - 0.02, zFr1 - 0.025, C.steel);
+        // Crisp horizontal door gasket reveal
+        B.box(xFr0 + 0.02, yB + yFrSplit - 0.02, zFr0 + 0.025, xFr0 + 0.11, yB + yFrSplit + 0.02, zFr1 - 0.025, C.matteBlk, null, false);
         if (frH >= 4.5) {
-          B.box(xFr0 - 0.02, yB + 3.30, zFr0 + 0.42, xFr0 + 0.02, yB + 4.12, zFr0 + 0.92, C.matteBlk);
-          const hTop = Math.min(frH - 0.55, 5.05);
-          B.box(xFr0 - 0.07, yB + 2.30, zFrMid - 0.16, xFr0, yB + hTop, zFrMid - 0.10, C.matteBlk);
-          B.box(xFr0 - 0.07, yB + 2.30, zFrMid + 0.10, xFr0, yB + hTop, zFrMid + 0.16, C.matteBlk);
+          // Sleek slim vertical bar handles (North edge, opening right-to-left into kitchen)
+          B.box(xFr0 - 0.05, yB + 2.85, zFr0 + 0.12, xFr0, yB + 3.82, zFr0 + 0.17, C.matteBlk);
+          B.box(xFr0 - 0.05, yB + 4.14, zFr0 + 0.12, xFr0, yB + 4.92, zFr0 + 0.17, C.matteBlk);
         }
-        B.labels.push({ p: [9.20, yB + frH + 0.25, zFrMid], text: 'FRIDGE · 2\'-8.9"×6\'-1.2"×2\'-5"', kind: 'san' });
+        B.labels.push({ p: [9.30, yB + frH + 0.25, zFrMid], text: 'FRIDGE · 2\'-3"×2\'-2"×5\'-9"', kind: 'san' });
 
         // 5. OVERHEAD SAGE SHAKER WALL CABINETS
         if (wh >= 5.5) {
@@ -2155,10 +2158,10 @@
           B.box(9.20, yB + 5.08, 0.80, 10.39, yB + ohTop, zFr0, C.sageCab);
           addShakerDoorsZ(B, 9.20, -1, 0.84, zFr0 - 0.04, yB + 5.14, yB + ohTop - 0.06, 6, false);
           B.glowBox(9.32, yB + 5.04, 0.88, 10.25, yB + 5.08, zFr0 - 0.08, C.ledWarm);
-          // Matching 2-door Sage Shaker bridge cabinet above 6'-1.2" Fridge (Z: zFr0 .. zFr1)
-          if (ohTop > 6.30) {
-            B.box(xFr0 + 0.12, yB + 6.12, zFr0, 10.39, yB + ohTop, zFr1, C.sageCab);
-            addShakerDoorsZ(B, xFr0 + 0.12, -1, zFr0 + 0.05, zFr1 - 0.05, yB + 6.18, yB + ohTop - 0.06, 2, false);
+          // Matching recessed 1'-2" deep Sage Shaker bridge cabinet above 5'-9" Fridge (with 3" ventilation clearance)
+          if (ohTop > 6.15) {
+            B.box(9.20, yB + 6.00, zFr0, 10.39, yB + ohTop, zFr1, C.sageCab);
+            addShakerDoorsZ(B, 9.20, -1, zFr0 + 0.05, zFr1 - 0.05, yB + 6.06, yB + ohTop - 0.06, 2, false);
           }
         }
 
@@ -4583,6 +4586,7 @@
         addHoneyRing(5.60, y1 + 7.40, 1.60, 1.86, 41.88, 41.98);
         addHoneyRing(4.78, y2 + 6.00, 2.36, 2.62, 30.03, 30.13);
       }
+
 
 
 
