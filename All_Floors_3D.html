@@ -1538,44 +1538,49 @@
       }
 
       function addGFDining6Seater(B, yB, wh) {
-        // Woven dining rug shifted toward storage (8'-6" E-W x 6'-0" N-S, X: 7.40..15.90, Z: 18.00..24.00)
-        // Leaves exact 3'-0" clear kitchen path from Main Door along storage (X: 4.375..7.40) & 5'-7" clear of Rear Bed door D4!
-        B.box(7.40, yB + 0.008, 18.00, 15.90, yB + 0.032, 24.00, C.juteBorder, null, false);
-        B.box(7.56, yB + 0.032, 18.16, 15.74, yB + 0.048, 23.84, C.towelCream, null, false);
-        // 6-Seater Warm Oak Dining Table (6'-0" E-W X: 8.65..14.65 x 3'-0" N-S Z: 19.50..22.50, H = 2'-6")
-        const tx0 = 8.65, tx1 = 14.65, tz0 = 19.50, tz1 = 22.50, th = 2.50;
-        B.box(tx0, yB + th - 0.14, tz0, tx1, yB + th, tz1, C.oakCounter, C.oakTop);
-        // Matte-black architectural sled legs & apron
-        for (const lx of [tx0 + 0.55, tx1 - 0.70]) {
-          B.box(lx, yB + 0.048, tz0 + 0.25, lx + 0.15, yB + th - 0.14, tz0 + 0.42, C.matteBlk);
-          B.box(lx, yB + 0.048, tz1 - 0.42, lx + 0.15, yB + th - 0.14, tz1 - 0.25, C.matteBlk);
-          B.box(lx, yB + 0.048, tz0 + 0.25, lx + 0.15, yB + 0.16, tz1 - 0.25, C.matteBlk);
-        }
-        B.box(tx0 + 0.65, yB + th - 0.30, tz0 + 0.42, tx1 - 0.65, yB + th - 0.14, tz1 - 0.42, C.matteBlk);
-        // Terracotta centerpiece bowl + greenery
-        B.box(11.25, yB + th, 20.60, 12.05, yB + th + 0.24, 21.40, C.clayUrn);
-        B.box(11.35, yB + th + 0.22, 20.70, 11.95, yB + th + 0.62, 21.30, C.leafDark, C.leafBright, false);
+        // Rotated 90° (North-South) Calibrated 6-Seater Dining Set (5'-6" N-S × 3'-0" E-W, H = 2'-5.5" / 75cm)
+        // Woven dining rug rotated 90° (6'-6" E-W × 8'-6" N-S, X: 9.55..16.05, Z: 17.10..25.60)
+        // Leaves generous 5'-2" unobstructed avenue along Under-Stair Storage from Main Door to Kitchen!
+        B.box(9.55, yB + 0.008, 17.10, 16.05, yB + 0.028, 25.60, C.juteBorder, null, false);
+        B.box(9.71, yB + 0.028, 17.26, 15.89, yB + 0.044, 25.44, C.towelCream, null, false);
 
+        // Calibrated 6-Seater Warm Oak Dining Table: 3'-0" E-W (X: 11.30..14.30) × 5'-6" N-S (Z: 18.60..24.10), H = 2'-5.5" (75cm)
+        const tx0 = 11.30, tx1 = 14.30, tz0 = 18.60, tz1 = 24.10, th = 2.46;
+        const cxMid = (tx0 + tx1) / 2, czMid = (tz0 + tz1) / 2;
+        B.box(tx0, yB + th - 0.095, tz0, tx1, yB + th, tz1, C.oakCounter, C.oakTop);
+        // Slim matte-black architectural sled legs & apron (rotated 90° near N & S ends)
+        for (const lz of [tz0 + 0.55, tz1 - 0.65]) {
+          B.box(tx0 + 0.25, yB + 0.044, lz, tx0 + 0.36, yB + th - 0.095, lz + 0.10, C.matteBlk);
+          B.box(tx1 - 0.36, yB + 0.044, lz, tx1 - 0.25, yB + th - 0.095, lz + 0.10, C.matteBlk);
+          B.box(tx0 + 0.25, yB + 0.044, lz, tx1 - 0.25, yB + 0.13, lz + 0.10, C.matteBlk);
+        }
+        B.box(tx0 + 0.36, yB + th - 0.22, tz0 + 0.60, tx1 - 0.36, yB + th - 0.095, tz1 - 0.60, C.matteBlk);
+        // Sleek 6.5" terracotta centerpiece bowl + low greenery
+        B.box(cxMid - 0.27, yB + th, czMid - 0.27, cxMid + 0.27, yB + th + 0.18, czMid + 0.27, C.clayUrn);
+        B.box(cxMid - 0.22, yB + th + 0.16, czMid - 0.22, cxMid + 0.22, yB + th + 0.44, czMid + 0.22, C.leafDark, C.leafBright, false);
+
+        // Calibrated Dining Chairs: 1'-4.5" × 1'-4.5" seat (42cm), seat H = 1'-5.7" (45cm), back H = 2'-8" (81cm), slim 0.8" oak legs
         const addChair = (cx, cz, face) => {
-          const hw = 0.70;
-          B.box(cx - hw, yB + 1.38, cz - hw, cx + hw, yB + 1.54, cz + hw, C.towelCream);
-          for (const dx of [-hw + 0.08, hw - 0.18]) {
-            for (const dz of [-hw + 0.08, hw - 0.18]) {
-              B.box(cx + dx, yB + 0.048, cz + dz, cx + dx + 0.10, yB + 1.38, cz + dz + 0.10, C.oakCounter);
+          const hw = 0.68;
+          B.box(cx - hw, yB + 1.36, cz - hw, cx + hw, yB + 1.48, cz + hw, C.towelCream);
+          for (const dx of [-hw + 0.06, hw - 0.13]) {
+            for (const dz of [-hw + 0.06, hw - 0.13]) {
+              B.box(cx + dx, yB + 0.044, cz + dz, cx + dx + 0.07, yB + 1.36, cz + dz + 0.07, C.oakCounter);
             }
           }
-          if (face === 'E') B.box(cx - hw, yB + 1.54, cz - hw, cx - hw + 0.14, yB + 2.75, cz + hw, C.oakCounter);
-          else if (face === 'W') B.box(cx + hw - 0.14, yB + 1.54, cz - hw, cx + hw, yB + 2.75, cz + hw, C.oakCounter);
-          else if (face === 'S') B.box(cx - hw, yB + 1.54, cz - hw, cx + hw, yB + 2.75, cz - hw + 0.14, C.oakCounter);
-          else B.box(cx - hw, yB + 1.54, cz + hw - 0.14, cx + hw, yB + 2.75, cz + hw, C.oakCounter);
+          if (face === 'E') B.box(cx - hw, yB + 1.48, cz - hw, cx - hw + 0.08, yB + 2.67, cz + hw, C.oakCounter);
+          else if (face === 'W') B.box(cx + hw - 0.08, yB + 1.48, cz - hw, cx + hw, yB + 2.67, cz + hw, C.oakCounter);
+          else if (face === 'S') B.box(cx - hw, yB + 1.48, cz - hw, cx + hw, yB + 2.67, cz - hw + 0.08, C.oakCounter);
+          else B.box(cx - hw, yB + 1.48, cz + hw - 0.08, cx + hw, yB + 2.67, cz + hw, C.oakCounter);
         };
-        for (const cx of [10.10, 13.20]) {
-          addChair(cx, tz0 - 0.55, 'S');
-          addChair(cx, tz1 + 0.55, 'N');
+        // 2 chairs on West side facing East, 2 chairs on East side facing West, 1 on North head, 1 on South head
+        for (const cz of [czMid - 1.35, czMid + 1.35]) {
+          addChair(tx0 - 0.44, cz, 'E');
+          addChair(tx1 + 0.44, cz, 'W');
         }
-        addChair(tx0 - 0.55, (tz0 + tz1) / 2, 'E');
-        addChair(tx1 + 0.55, (tz0 + tz1) / 2, 'W');
-        B.labels.push({ p: [11.65, yB + 3.25, 21.00], text: "6-SEATER DINING (6'×3')", kind: 'tag' });
+        addChair(cxMid, tz0 - 0.44, 'S');
+        addChair(cxMid, tz1 + 0.44, 'N');
+        B.labels.push({ p: [cxMid, yB + 3.15, czMid], text: "6-SEATER DINING (5'-6\"×3'-0\")", kind: 'tag' });
       }
 
       function addFFReadingNook(B, yB, wh) {
@@ -2700,12 +2705,17 @@
         B.box(1.55, yB + 5.62, 14.82, 4.22, yB + 5.69, 16.52, C.oakInterior);         // Upper full-width shelf 2
         B.box(2.40, yB + 5.69, 14.92, 4.12, yB + 6.68, 16.42, C.rattan);              // Large top woven rattan basket!
 
-        // Swung-Open Tall Cashmere-Taupe Door (hinged at X=4.30, Z=14.78, swung 72° into Lobby with 3 concealed hinges!)
-        const dAng = 1.24;
-        B.hingedSlabSeg(4.30, 14.78, Math.sin(dAng), Math.cos(dAng), 0, 1.88, yB + 0.06, yB + yLand - 0.50, 0.08, C.cashmere, true);
-        for (const hy of [0.85, 3.65, 6.35]) {
-          B.box(4.24, yB + hy, 14.76, 4.38, yB + hy + 0.16, 14.92, C.tv, null, false);
+        // Closed Flush Cashmere-Taupe Doors covering the full under-stair storage bays (Z: 12.74 .. 18.10)
+        // Sloped mid-tall door over cubby bay (Z: 16.56 .. 18.10)
+        {
+          const za = 16.56, zb = 18.10;
+          const ya = ySoffit(za) - 0.04, yb2 = ySoffit(zb) - 0.04;
+          const xF = 4.32, xB = 4.24;
+          B.poly([[xF, yB + 0.06, zb], [xF, yB + 0.06, za], [xF, yB + ya, za], [xF, yB + yb2, zb]], C.cashmere, null, true);
+          B.poly([[xB, yB + yb2, zb], [xF, yB + yb2, zb], [xF, yB + ya, za], [xB, yB + ya, za]], C.cashmere, null, false);
         }
+        // Closed tall cabinet door over vacuum/organizer bay (Z: 14.78 .. 16.52)
+        B.box(4.24, yB + 0.06, 14.78, 4.32, yB + yLand - 0.50, 16.52, C.cashmere);
         // Closed North end tall cabinet door under landing (Z: 12.74 .. 14.72)
         B.box(4.24, yB + 0.06, 12.74, 4.32, yB + yLand - 0.50, 14.72, C.cashmere);
 
@@ -2721,7 +2731,7 @@
         B.box(0, yB - 0.45, 11.50, 14.50, yB, 31.60, C.creamFloor);
         B.wallZ(0, 0.375, 12.00, 31.55, yB, wh);
         B.wallX(0.375, 4.78, 31.17, 31.55, yB, Math.min(wh, 3.6));
-        B.wallX(0.375, 10.44, 12.32, 12.70, yB, wh, [{ a: 4.40, b: 10.44, sill: 0, lintel: 7.0 }]);
+        B.wallX(0.375, 4.40, 12.32, 12.70, yB, wh);
         addGFStair(B, yB, true);
         B.addDim([0.375, yB + 0.15, 31.35], [4.375, yB + 0.15, 31.35], "4'-0\" FLIGHT");
         B.addDim([4.85, yB + 0.15, 12.70], [4.85, yB + 0.15, 27.12], "14'-5\" RUN");
@@ -3262,13 +3272,13 @@
         B.addDoorDim([4.59, yB + 7.25, 31.55], [4.59, yB + 7.25, 33.55], "D3 2'-0\"×7'-0\"");
         B.addDoorDim([0.375, yB + 0.18, 31.72], [2.40, yB + 0.18, 31.72], "2'-0\" WALL LEFT (N)");
         B.addDoorDim([4.20, yB + 0.18, 33.55], [4.20, yB + 0.18, 37.60], "4'-1\" WALL LEFT (E)");
-        // Ground Floor 6-Seater Dining Dimensions (Shifted toward Storage, 3'-0" Clear Kitchen Path + Clear of D4)
-        B.addDoorDim([8.65, yB + 2.75, 19.50], [14.65, yB + 2.75, 19.50], "6-SEATER 6'-0\" L");
-        B.addDoorDim([14.65, yB + 2.75, 19.50], [14.65, yB + 2.75, 22.50], "DINING 3'-0\" W");
-        B.addDoorDim([4.375, yB + 0.22, 21.00], [7.40, yB + 0.22, 21.00], "3'-0\" KITCHEN PATH (W)");
-        B.addDoorDim([15.90, yB + 0.22, 21.00], [22.125, yB + 0.22, 21.00], "6'-3\" LEFT (E) / 7'-6\" TABLE");
-        B.addDoorDim([12.60, yB + 0.22, 12.70], [12.60, yB + 0.22, 18.25], "5'-7\" CLEAR TO D4 (N)");
-        B.addDoorDim([11.65, yB + 0.22, 23.75], [11.65, yB + 0.22, 29.17], "5'-5\" LEFT (S) / 6'-8\" TABLE");
+        // Ground Floor Rotated 90° Calibrated 6-Seater Dining Dimensions (5'-6" N-S × 3'-0" E-W, 5'-8" Clear Kitchen Path!)
+        B.addDoorDim([11.30, yB + 2.70, 18.60], [11.30, yB + 2.70, 24.10], "6-SEATER 5'-6\" L (N-S)");
+        B.addDoorDim([11.30, yB + 2.70, 18.60], [14.30, yB + 2.70, 18.60], "DINING 3'-0\" W");
+        B.addDoorDim([4.375, yB + 0.22, 21.35], [10.18, yB + 0.22, 21.35], "5'-9\" KITCHEN PATH (W)");
+        B.addDoorDim([15.42, yB + 0.22, 21.35], [22.125, yB + 0.22, 21.35], "6'-8\" LEFT (E)");
+        B.addDoorDim([12.80, yB + 0.22, 12.70], [12.80, yB + 0.22, 17.48], "4'-9\" CLEAR TO D4 (N)");
+        B.addDoorDim([12.80, yB + 0.22, 25.22], [12.80, yB + 0.22, 29.17], "3'-11\" CLEAR TO SLIDER (S)");
         // Guest Room Urban Ladder Flipped 3+2+1 Sofa True Dimensions + Remaining Space
         B.addDoorDim([10.80, yB + 7.25, 30.50], [10.80, yB + 7.25, 33.00], "D2 OP 2'-6\"");
         B.addDoorDim([20.40, yB + 3.55, 30.80], [20.40, yB + 3.55, 37.69], "OPHELIA 6'-11\"×3'-3\"");
@@ -4573,6 +4583,7 @@
         addHoneyRing(5.60, y1 + 7.40, 1.60, 1.86, 41.88, 41.98);
         addHoneyRing(4.78, y2 + 6.00, 2.36, 2.62, 30.03, 30.13);
       }
+
 
 
 
