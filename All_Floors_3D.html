@@ -1502,16 +1502,33 @@
         }
       }
 
-      // ---- Furniture & Sanitaryware Primitives (in feet)
+      // ---- Furniture & Sanitaryware Primitives (in feet, calibrated to true real-world dimensions)
       function addKingBed(B, xHead, cz, yB, tag) {
-        const bl = 6.5, bw = 6.0, tbl = 1.25;
-        B.box(xHead - bl, yB, cz - bw / 2, xHead, yB + 1.65, cz + bw / 2, C.bed);
-        B.box(xHead - 0.4, yB, cz - bw / 2, xHead, yB + 3.4, cz + bw / 2, C.headbrd);
-        B.box(xHead - 1.8, yB + 1.65, cz - 2.6, xHead - 0.55, yB + 2.0, cz - 0.25, C.pillow);
-        B.box(xHead - 1.8, yB + 1.65, cz + 0.25, xHead - 0.55, yB + 2.0, cz + 2.6, C.pillow);
-        B.box(xHead - tbl, yB, cz - bw / 2 - tbl - 0.05, xHead, yB + 1.7, cz - bw / 2 - 0.05, C.wood);
-        B.box(xHead - tbl, yB, cz + bw / 2 + 0.05, xHead, yB + 1.7, cz + bw / 2 + tbl + 0.05, C.wood);
-        B.labels.push({ p: [xHead - 3.6, yB + 2.2, cz], text: tag, kind: 'tag' });
+        // Standard Indian King Bed: 6'-0" W × 6'-6" L (183 × 198 cm), raised frame + 7" mattress (total 1'-6.5" H) + slim 2.5" headboard
+        const bl = 6.5, bw = 6.0, tblD = 1.25, tblW = 1.35;
+        const xFoot = xHead - bl, z0 = cz - bw / 2, z1 = cz + bw / 2;
+        // 4 short tapered oak legs (4" floor clearance so bed feels airy, not a solid floor block)
+        for (const lx of [xFoot + 0.18, xHead - 0.38]) {
+          for (const lz of [z0 + 0.18, z1 - 0.30]) {
+            B.box(lx, yB, lz, lx + 0.14, yB + 0.34, lz + 0.14, C.oakCounter);
+          }
+        }
+        // Wooden bed frame box (4" .. 12.5") + recessed plush mattress (12.5" .. 18.5")
+        B.box(xFoot, yB + 0.34, z0, xHead - 0.22, yB + 1.04, z1, C.oakCounter);
+        B.box(xFoot + 0.06, yB + 1.04, z0 + 0.06, xHead - 0.22, yB + 1.54, z1 - 0.06, C.bed);
+        // Slim 2.5" upholstered headboard (3'-4" tall)
+        B.box(xHead - 0.22, yB + 0.34, z0, xHead, yB + 3.35, z1, C.headbrd);
+        // Two standard 16" × 26" pillows
+        B.box(xHead - 1.58, yB + 1.54, cz - 2.42, xHead - 0.30, yB + 1.86, cz - 0.25, C.pillow);
+        B.box(xHead - 1.58, yB + 1.54, cz + 0.25, xHead - 0.30, yB + 1.86, cz + 2.42, C.pillow);
+        // Matching nightstands (1'-4" W × 1'-3" D × 1'-6" H)
+        B.box(xHead - tblD, yB + 0.28, z0 - tblW - 0.12, xHead, yB + 1.52, z0 - 0.12, C.wood);
+        B.box(xHead - tblD, yB + 0.28, z1 + 0.12, xHead, yB + 1.52, z1 + tblW + 0.12, C.wood);
+        for (const nz of [z0 - tblW - 0.06, z0 - 0.24, z1 + 0.18, z1 + tblW - 0.00]) {
+          B.box(xHead - tblD + 0.08, yB, nz, xHead - tblD + 0.18, yB + 0.28, nz + 0.10, C.oakCounter);
+          B.box(xHead - 0.18, yB, nz, xHead - 0.08, yB + 0.28, nz + 0.10, C.oakCounter);
+        }
+        B.labels.push({ p: [xHead - 3.4, yB + 2.1, cz], text: tag, kind: 'tag' });
       }
 
       function addWardrobe(B, x0, z0, x1, z1, yB, wh, tag) {
@@ -1632,19 +1649,19 @@
         B.box(14.20, yB + 0.008, 20.60, 20.40, yB + 0.032, 27.40, C.juteBorder, null, false);
         B.box(14.38, yB + 0.032, 20.78, 20.22, yB + 0.052, 27.22, C.juteRug, null, false);
 
-        // 4. Plush Cream Lounge Armchair (3'-0" x 3'-0") + Ottoman (1'-6" x 2'-0") + Side Table + Pouf + Arched Floor Lamp
-        B.box(17.50, yB + 0.35, 23.60, 20.50, yB + 1.48, 26.60, C.towelCream);
-        B.box(17.50, yB + 1.48, 25.95, 20.50, yB + 3.05, 26.60, C.towelCream);
-        B.box(19.92, yB + 1.48, 23.60, 20.50, yB + 2.25, 25.95, C.towelCream);
-        B.box(17.50, yB + 1.48, 23.60, 18.08, yB + 2.25, 25.95, C.towelCream);
-        for (const lx of [17.65, 20.22]) {
-          for (const lz of [23.75, 26.32]) B.box(lx, yB + 0.052, lz, lx + 0.12, yB + 0.35, lz + 0.12, C.oakCounter);
+        // 4. Plush Cream Lounge Armchair (2'-6" x 2'-6" x 2'-10") + Ottoman (1'-4" x 1'-9") + Side Table + Pouf + Arched Floor Lamp
+        B.box(17.75, yB + 0.34, 23.85, 20.25, yB + 1.38, 26.35, C.towelCream);
+        B.box(17.75, yB + 1.38, 25.82, 20.25, yB + 2.83, 26.35, C.towelCream);
+        B.box(19.82, yB + 1.38, 23.85, 20.25, yB + 2.08, 25.82, C.towelCream);
+        B.box(17.75, yB + 1.38, 23.85, 18.18, yB + 2.08, 25.82, C.towelCream);
+        for (const lx of [17.88, 20.00]) {
+          for (const lz of [23.98, 26.10]) B.box(lx, yB + 0.052, lz, lx + 0.11, yB + 0.34, lz + 0.11, C.oakCounter);
         }
-        B.box(18.30, yB + 1.48, 25.40, 19.65, yB + 2.38, 25.95, C.terraBrick);
-        // Ottoman
-        B.box(15.80, yB + 0.32, 22.80, 17.30, yB + 1.32, 24.80, C.towelCream);
-        for (const lx of [15.90, 17.10]) {
-          for (const lz of [22.90, 24.60]) B.box(lx, yB + 0.052, lz, lx + 0.10, yB + 0.32, lz + 0.10, C.oakCounter);
+        B.box(18.35, yB + 1.38, 25.35, 19.60, yB + 2.22, 25.82, C.terraBrick);
+        // Ottoman (1'-4" x 1'-9")
+        B.box(16.00, yB + 0.30, 23.00, 17.35, yB + 1.25, 24.75, C.towelCream);
+        for (const lx of [16.10, 17.15]) {
+          for (const lz of [23.10, 24.55]) B.box(lx, yB + 0.052, lz, lx + 0.10, yB + 0.30, lz + 0.10, C.oakCounter);
         }
         // Oak Side Table + Book + Woven Rattan Pouf + Arched Matte-Black & Brass Floor Reading Lamp
         B.box(18.60, yB + 1.82, 21.40, 20.25, yB + 1.94, 23.05, C.oakCounter, C.oakTop);
@@ -1829,18 +1846,34 @@
       }
 
       function addTV(B, x0, z0, x1, z1, yB, wh) {
-        B.box(x0, yB, z0, x1, yB + 1.6, z1, C.wood);
-        const ph = Math.min(4.6, Math.max(2.6, wh - 0.3));
-        if (z1 - z0 > x1 - x0) B.box(x0 + 0.15, yB + 2.0, z0 + 0.3, x0 + 0.3, yB + ph, z1 - 0.3, C.tv);
-        else B.box(x0 + 0.3, yB + 2.0, z0 + 0.15, x1 - 0.3, yB + ph, z0 + 0.3, C.tv);
+        // Slim floating oak TV console (1'-0.5" deep, 1'-5" top) + true 16:9 ultra-slim wall-mounted LED TV (0.8" thick)
+        const alongZ = (z1 - z0) > (x1 - x0);
+        if (alongZ) {
+          const cx1 = Math.min(x1, x0 + 1.05);
+          B.box(x0, yB + 0.42, z0, cx1, yB + 1.45, z1, C.wood);
+          const tvW = Math.min(3.85, Math.max(2.60, (z1 - z0) - 0.35)); // 43"–50" 16:9 screen
+          const tvH = tvW * 9 / 16;
+          const zc = (z0 + z1) / 2;
+          const yBot = 2.45, yTop = Math.min(yBot + tvH, Math.max(2.6, wh - 0.3));
+          B.box(x0 + 0.06, yB + yBot, zc - tvW / 2, x0 + 0.13, yB + yTop, zc + tvW / 2, C.tv);
+        } else {
+          const cz1 = Math.min(z1, z0 + 1.05);
+          B.box(x0, yB + 0.42, z0, x1, yB + 1.45, cz1, C.wood);
+          const tvW = Math.min(3.85, Math.max(2.60, (x1 - x0) - 0.35));
+          const tvH = tvW * 9 / 16;
+          const xc = (x0 + x1) / 2;
+          const yBot = 2.45, yTop = Math.min(yBot + tvH, Math.max(2.6, wh - 0.3));
+          B.box(xc - tvW / 2, yB + yBot, z0 + 0.06, xc + tvW / 2, yB + yTop, z0 + 0.13, C.tv);
+        }
       }
 
       function addWC(B, cx, cz, yB, facing, tag) {
+        // Calibrated standard two-piece WC: cistern 1'-2.5" W × 6.5" D × 2'-5" H, bowl 1'-1.8" W × 1'-6" D × 1'-4" seat H
         if (facing === 'N' || facing === 'S') {
           const s = facing === 'S' ? 1 : -1;
-          B.box(cx - 0.7, yB, Math.min(cz, cz + s * 0.6), cx + 0.7, yB + 2.5, Math.max(cz, cz + s * 0.6), C.sanitary);
-          B.box(cx - 0.6, yB, Math.min(cz + s * 0.6, cz + s * 2.1), cx + 0.6, yB + 1.35, Math.max(cz + s * 0.6, cz + s * 2.1), C.sanitary);
-          B.labels.push({ p: [cx, yB + 1.8, cz + s * 1.3], text: tag, kind: 'san' });
+          B.box(cx - 0.60, yB, Math.min(cz, cz + s * 0.55), cx + 0.60, yB + 2.42, Math.max(cz, cz + s * 0.55), C.sanitary);
+          B.box(cx - 0.57, yB, Math.min(cz + s * 0.55, cz + s * 2.02), cx + 0.57, yB + 1.33, Math.max(cz + s * 0.55, cz + s * 2.02), C.sanitary);
+          B.labels.push({ p: [cx, yB + 1.75, cz + s * 1.25], text: tag, kind: 'san' });
         }
       }
 
@@ -1956,20 +1989,19 @@
         B.box(0.375, yB + 0.008, -4.85, 7.80, yB + 0.042, 0.76, C.creamFloor, null, false);
         addFloralEncausticRunner(B, 4.42, -2.75, 7.36, -0.05, yB, 2, 2, false);
 
-        // Rear Courtyard Utility: Washing Machine + Dishwasher aligned FLUSH against West Courtyard Wall (X = 0.375..2.38),
-        // completely clear of Door D7 (X = 4.40..7.42)!
-        B.box(0.375, yB + 2.78, -4.65, 2.44, yB + 2.90, -0.15, C.terrazzoRim, C.terrazzoTop); // Utility counter top
-        // [A] Front-Load Washing Machine (Z: -2.35 .. -0.25, back flush against X = 0.375, facing +X East)
-        B.box(0.38, yB + 0.042, -2.35, 2.36, yB + 2.78, -0.25, C.sanitary);
-        B.box(2.36, yB + 0.78, -1.72, 2.43, yB + 1.92, -0.88, C.steel);                        // Porthole ring
-        B.box(2.43, yB + 0.92, -1.58, 2.46, yB + 1.78, -1.02, C.matteBlk, null, false);        // Drum glass
-        B.box(2.36, yB + 2.32, -2.25, 2.40, yB + 2.66, -0.35, C.cementCap, null, false);       // Control panel
-        // [B] Front-Load Dishwasher (Z: -4.55 .. -2.42, back flush against X = 0.375, facing +X East)
-        B.box(0.38, yB + 0.042, -4.55, 2.36, yB + 2.78, -2.42, C.steel);
-        B.box(2.36, yB + 2.36, -4.48, 2.40, yB + 2.70, -2.49, C.matteBlk, null, false);        // Dishwasher control fascia
-        B.box(2.40, yB + 2.16, -4.32, 2.47, yB + 2.23, -2.65, C.sanitary);                     // Bar handle
-        B.labels.push({ p: [1.45, yB + 3.25, -1.30], text: 'WASHING MACHINE', kind: 'san' });
-        B.labels.push({ p: [1.45, yB + 3.25, -3.48], text: 'DISHWASHER', kind: 'san' });
+        // Rear Courtyard Utility: Standard 60cm × 60cm × 85cm (1'-11.6" × 1'-11.6" × 2'-9.5") Washing Machine & Dishwasher
+        B.box(0.375, yB + 2.83, -4.40, 2.40, yB + 2.94, -0.18, C.terrazzoRim, C.terrazzoTop); // Utility counter top
+        // [A] Front-Load Washing Machine (60cm × 60cm × 85cm: Z: -2.24 .. -0.27, X: 0.38 .. 2.35)
+        B.box(0.38, yB + 0.042, -2.24, 2.35, yB + 2.82, -0.27, C.sanitary);
+        B.box(2.35, yB + 0.82, -1.66, 2.41, yB + 1.88, -0.85, C.steel);                        // Porthole ring
+        B.box(2.41, yB + 0.94, -1.54, 2.44, yB + 1.76, -0.97, C.matteBlk, null, false);        // Drum glass
+        B.box(2.35, yB + 2.38, -2.16, 2.38, yB + 2.70, -0.35, C.cementCap, null, false);       // Control panel
+        // [B] Front-Load Dishwasher (60cm × 60cm × 85cm: Z: -4.28 .. -2.31, X: 0.38 .. 2.35)
+        B.box(0.38, yB + 0.042, -4.28, 2.35, yB + 2.82, -2.31, C.steel);
+        B.box(2.35, yB + 2.42, -4.21, 2.38, yB + 2.74, -2.38, C.matteBlk, null, false);        // Dishwasher control fascia
+        B.box(2.38, yB + 2.22, -4.06, 2.44, yB + 2.28, -2.53, C.sanitary);                     // Bar handle
+        B.labels.push({ p: [1.40, yB + 3.25, -1.25], text: 'WASHING MACHINE', kind: 'san' });
+        B.labels.push({ p: [1.40, yB + 3.25, -3.30], text: 'DISHWASHER', kind: 'san' });
 
         // 2. Warm Creamy Alabaster Interior Kitchen Wall Finish + Cream Subway Tile Backsplash
         B.box(0.375, yB, 0.76, 0.42, yB + wh, 12.32, C.warmPlaster, null, false);
@@ -1984,90 +2016,92 @@
         const zFr1 = 12.28, zFr0 = 12.28 - (2 + 8.9 / 12); // zFr0 = 9.5383 (Slab extended to 8'-10"!)
         const xFr1 = 10.44, xFr0 = 10.44 - (2 + 5 / 12);   // xFr0 = 8.0233 (2'-5" depth!)
 
-        // Cream subway tile backsplash (Y: 3.18 .. 5.08) on West wall & East counter wall up to Fridge (Z = zFr0)
+        // Cream subway tile backsplash (Y: 3.12 .. 5.08) on West wall & East counter wall up to Fridge (Z = zFr0)
         const bsTop = Math.min(wh, 5.08);
-        if (bsTop > 3.20) {
-          B.box(0.42, yB + 3.18, 0.80, 0.455, yB + bsTop, 12.28, C.subwayTile, null, false);
-          B.box(10.355, yB + 3.18, 0.80, 10.39, yB + bsTop, zFr0, C.subwayTile, null, false);
+        if (bsTop > 3.14) {
+          B.box(0.42, yB + 3.12, 0.80, 0.455, yB + bsTop, 12.28, C.subwayTile, null, false);
+          B.box(10.355, yB + 3.12, 0.80, 10.39, yB + bsTop, zFr0, C.subwayTile, null, false);
           for (let ty = 3.48; ty < bsTop - 0.05; ty += 0.32) {
             B.addEdge([0.458, yB + ty, 0.80], [0.458, yB + ty, 12.28], [0.80, 0.75, 0.68, 0.55]);
             B.addEdge([10.352, yB + ty, 0.80], [10.352, yB + ty, zFr0], [0.80, 0.75, 0.68, 0.55]);
           }
         }
 
-        // 3. WEST L-SHAPED SAGE SHAKER BASE CABINETS + BUILT-IN OVEN + SPECKLED TERRAZZO COUNTERTOP
+        // 3. WEST L-SHAPED SAGE SHAKER BASE CABINETS (34" counter ht = 2.83 ft) + STANDARD 60cm BUILT-IN OVEN + TERRAZZO COUNTERTOP
         B.box(0.42, yB + 0.042, 0.80, 2.22, yB + 0.32, 12.28, C.sagePlinth, null, false);
         B.box(2.22, yB + 0.042, 10.48, 4.38, yB + 0.32, 12.28, C.sagePlinth, null, false);
-        B.box(0.42, yB + 0.32, 0.80, 2.375, yB + 2.75, 12.28, C.sageCab);
-        B.box(2.375, yB + 0.32, 10.32, 4.40, yB + 2.75, 12.28, C.sageCab);
-        addShakerDoorsZ(B, 2.375, 1, 0.86, 6.78, yB + 0.36, yB + 2.71, 4, true);
-        addShakerDoorsZ(B, 2.375, 1, 9.36, 10.30, yB + 0.36, yB + 2.71, 1, true);
-        // Built-in Under-Counter Oven right beneath Stove (Z: 6.84 .. 9.28)
-        B.box(2.36, yB + 2.26, 6.90, 2.41, yB + 2.66, 9.22, C.steel);
-        for (let kz = 7.18; kz <= 8.95; kz += 0.44) {
-          B.box(2.41, yB + 2.42, kz - 0.04, 2.45, yB + 2.50, kz + 0.04, C.matteBlk, null, false);
+        B.box(0.42, yB + 0.32, 0.80, 2.375, yB + 2.70, 12.28, C.sageCab);
+        B.box(2.375, yB + 0.32, 10.32, 4.40, yB + 2.70, 12.28, C.sageCab);
+        addShakerDoorsZ(B, 2.375, 1, 0.86, 6.96, yB + 0.36, yB + 2.66, 4, true);
+        addShakerDoorsZ(B, 2.375, 1, 9.16, 10.30, yB + 0.36, yB + 2.66, 1, true);
+        // Standard 60cm (1'-11.6" × 1'-11.6") Built-in Under-Counter Oven beneath Hob (Z: 7.08 .. 9.05)
+        B.box(2.36, yB + 2.26, 7.08, 2.40, yB + 2.62, 9.05, C.steel);
+        for (let kz = 7.36; kz <= 8.80; kz += 0.38) {
+          B.box(2.40, yB + 2.40, kz - 0.035, 2.44, yB + 2.47, kz + 0.035, C.matteBlk, null, false);
         }
-        B.box(2.36, yB + 0.62, 6.90, 2.405, yB + 2.22, 9.22, C.matteBlk);
-        B.box(2.405, yB + 2.04, 7.05, 2.48, yB + 2.10, 9.07, C.steel);
+        B.box(2.36, yB + 0.66, 7.08, 2.40, yB + 2.22, 9.05, C.matteBlk);
+        B.box(2.40, yB + 2.04, 7.22, 2.47, yB + 2.10, 8.91, C.steel);
 
-        // Warm Speckled Terrazzo / Granite L-Countertop + 4" Stone Upstand
-        B.box(0.42, yB + 2.75, 0.78, 2.45, yB + 2.91, 12.30, C.terrazzoRim, C.terrazzoTop);
-        B.box(2.45, yB + 2.75, 10.26, 4.44, yB + 2.91, 12.30, C.terrazzoRim, C.terrazzoTop);
+        // Warm Speckled Terrazzo / Granite L-Countertop (34" = 2'-10" height, 1.5" slab) + 3.5" Stone Upstand
+        B.box(0.42, yB + 2.70, 0.78, 2.44, yB + 2.83, 12.30, C.terrazzoRim, C.terrazzoTop);
+        B.box(2.44, yB + 2.70, 10.26, 4.44, yB + 2.83, 12.30, C.terrazzoRim, C.terrazzoTop);
         if (wh >= 3.2) {
-          B.box(0.42, yB + 2.91, 0.78, 0.50, yB + 3.20, 12.30, C.terrazzoRim, C.terrazzoTop);
+          B.box(0.42, yB + 2.83, 0.78, 0.49, yB + 3.12, 12.30, C.terrazzoRim, C.terrazzoTop);
         }
 
-        // 4-Burner Gas Hob + Olive Dutch Oven Pot + Wood Cutting Board + Terracotta Clay Water Filter Urn
-        B.box(0.68, yB + 2.91, 6.90, 2.20, yB + 2.98, 9.22, C.steel);
-        for (const bx of [1.05, 1.82]) {
-          for (const bz of [7.42, 8.68]) {
-            B.box(bx - 0.24, yB + 2.98, bz - 0.24, bx + 0.24, yB + 3.04, bz + 0.24, C.matteBlk, null, false);
+        // Standard 65cm 4-Burner Gas Hob + Olive Dutch Oven Pot + Cutting Board + Calibrated Clay Water Urn
+        B.box(0.70, yB + 2.83, 7.00, 2.18, yB + 2.89, 9.13, C.steel);
+        for (const bx of [1.06, 1.80]) {
+          for (const bz of [7.48, 8.64]) {
+            B.box(bx - 0.21, yB + 2.89, bz - 0.21, bx + 0.21, yB + 2.94, bz + 0.21, C.matteBlk, null, false);
           }
         }
-        B.box(1.42, yB + 3.04, 8.28, 2.18, yB + 3.52, 9.04, C.olivePot);
-        B.box(1.38, yB + 3.52, 8.24, 2.22, yB + 3.59, 9.08, C.olivePot);
-        B.box(1.75, yB + 3.59, 8.61, 1.85, yB + 3.66, 8.71, C.brass, null, false);
+        B.box(1.50, yB + 2.94, 8.34, 2.10, yB + 3.30, 8.94, C.olivePot);
+        B.box(1.47, yB + 3.30, 8.31, 2.13, yB + 3.35, 8.97, C.olivePot);
+        B.box(1.76, yB + 3.35, 8.60, 1.84, yB + 3.41, 8.68, C.brass, null, false);
         if (wh >= 4.2) {
-          B.box(0.51, yB + 2.91, 7.15, 0.60, yB + 4.05, 8.05, C.oakCounter);
-          B.box(0.51, yB + 4.05, 7.50, 0.60, yB + 4.22, 7.70, C.oakCounter);
+          B.box(0.51, yB + 2.83, 7.18, 0.59, yB + 3.85, 7.98, C.oakCounter);
+          B.box(0.51, yB + 3.85, 7.49, 0.59, yB + 4.00, 7.67, C.oakCounter);
         }
-        B.box(0.62, yB + 2.91, 6.22, 0.96, yB + 3.26, 6.56, C.tileCream);
-        B.box(0.56, yB + 3.24, 6.16, 1.02, yB + 3.62, 6.62, C.leafDark, C.leafBright, false);
-        B.box(1.05, yB + 2.91, 10.65, 1.85, yB + 3.12, 11.45, C.clayUrn);
-        B.box(1.00, yB + 3.12, 10.60, 1.90, yB + 4.48, 11.50, C.clayUrn);
-        B.box(1.08, yB + 4.48, 10.68, 1.82, yB + 4.58, 11.42, C.clayUrn);
-        B.box(1.90, yB + 3.48, 11.00, 2.04, yB + 3.58, 11.10, C.brass, null, false);
-        B.labels.push({ p: [1.45, yB + 3.85, 8.05], text: 'STOVE + OVEN', kind: 'san' });
+        B.box(0.62, yB + 2.83, 6.22, 0.94, yB + 3.16, 6.54, C.tileCream);
+        B.box(0.56, yB + 3.14, 6.16, 1.00, yB + 3.48, 6.60, C.leafDark, C.leafBright, false);
+        // Realistic 9.5" × 14.5" Clay Water Filter Urn
+        B.box(1.10, yB + 2.83, 10.72, 1.82, yB + 2.98, 11.44, C.clayUrn);
+        B.box(1.06, yB + 2.98, 10.68, 1.86, yB + 3.96, 11.48, C.clayUrn);
+        B.box(1.12, yB + 3.96, 10.74, 1.80, yB + 4.04, 11.42, C.clayUrn);
+        B.box(1.86, yB + 3.24, 11.04, 1.97, yB + 3.31, 11.12, C.brass, null, false);
+        B.labels.push({ p: [1.45, yB + 3.70, 8.05], text: 'STOVE + 60cm OVEN', kind: 'san' });
 
         // 4. EAST SAGE SHAKER BASE CABINETS (Z: 0.80 .. zFr0 = 9.54, leaving exact 2'-8.9" for Fridge!)
         B.box(8.58, yB + 0.042, 0.80, 10.39, yB + 0.32, zFr0, C.sagePlinth, null, false);
-        B.box(8.44, yB + 0.32, 0.80, 10.39, yB + 2.75, zFr0, C.sageCab);
-        addShakerDoorsZ(B, 8.44, -1, 0.84, zFr0 - 0.04, yB + 0.36, yB + 2.71, 5, true);
+        B.box(8.44, yB + 0.32, 0.80, 10.39, yB + 2.70, zFr0, C.sageCab);
+        addShakerDoorsZ(B, 8.44, -1, 0.84, zFr0 - 0.04, yB + 0.36, yB + 2.66, 5, true);
 
-        // Speckled Terrazzo East Countertop (Z: 0.78..zFr0, cut around recessed undermount sink WB-6 at Z: 1.48..3.38)
-        B.box(8.38, yB + 2.75, 0.78, 10.39, yB + 2.91, 1.48, C.terrazzoRim, C.terrazzoTop);
-        B.box(8.38, yB + 2.75, 3.38, 10.39, yB + 2.91, zFr0, C.terrazzoRim, C.terrazzoTop);
-        B.box(8.38, yB + 2.75, 1.48, 8.72, yB + 2.91, 3.38, C.terrazzoRim, C.terrazzoTop);
-        B.box(10.12, yB + 2.75, 1.48, 10.39, yB + 2.91, 3.38, C.terrazzoRim, C.terrazzoTop);
+        // Speckled Terrazzo East Countertop (34" = 2'-10" height, cut around undermount sink WB-6 at Z: 1.48..3.38)
+        B.box(8.38, yB + 2.70, 0.78, 10.39, yB + 2.83, 1.48, C.terrazzoRim, C.terrazzoTop);
+        B.box(8.38, yB + 2.70, 3.38, 10.39, yB + 2.83, zFr0, C.terrazzoRim, C.terrazzoTop);
+        B.box(8.38, yB + 2.70, 1.48, 8.72, yB + 2.83, 3.38, C.terrazzoRim, C.terrazzoTop);
+        B.box(10.12, yB + 2.70, 1.48, 10.39, yB + 2.83, 3.38, C.terrazzoRim, C.terrazzoTop);
         if (wh >= 3.2) {
-          B.box(10.31, yB + 2.91, 0.78, 10.39, yB + 3.20, zFr0, C.terrazzoRim, C.terrazzoTop);
+          B.box(10.32, yB + 2.83, 0.78, 10.39, yB + 3.12, zFr0, C.terrazzoRim, C.terrazzoTop);
         }
-        // Stainless undermount sink bowl WB-6 + Tall Arched Brass Gooseneck Faucet
-        B.box(8.72, yB + 2.15, 1.48, 10.12, yB + 2.76, 3.38, C.steel);
-        B.box(10.16, yB + 2.91, 2.40, 10.25, yB + 3.88, 2.50, C.brass);
-        B.box(9.55, yB + 3.80, 2.40, 10.25, yB + 3.89, 2.50, C.brass);
-        B.box(9.55, yB + 3.55, 2.40, 9.64, yB + 3.80, 2.50, C.brass);
-        B.labels.push({ p: [9.40, yB + 3.45, 2.42], text: 'WB-6 · BRASS FAUCET', kind: 'san' });
+        // Stainless undermount sink bowl WB-6 + Sleek Arched Brass Gooseneck Faucet (0.7" pipe)
+        B.box(8.72, yB + 2.10, 1.48, 10.12, yB + 2.71, 3.38, C.steel);
+        B.box(10.17, yB + 2.83, 2.41, 10.23, yB + 3.74, 2.47, C.brass);
+        B.box(9.62, yB + 3.68, 2.41, 10.23, yB + 3.74, 2.47, C.brass);
+        B.box(9.62, yB + 3.46, 2.41, 9.68, yB + 3.68, 2.47, C.brass);
+        B.labels.push({ p: [9.40, yB + 3.35, 2.42], text: 'WB-6 · BRASS FAUCET', kind: 'san' });
 
-        // East Countertop Appliances (fitted cleanly along Z: 4.10 .. 9.10 before Fridge at 9.54)
-        B.box(9.55, yB + 2.91, 4.15, 10.26, yB + 3.78, 4.88, C.matteBlk);
-        B.box(9.62, yB + 2.98, 4.22, 9.96, yB + 3.38, 4.65, C.steel);
-        B.box(9.68, yB + 2.91, 5.65, 10.18, yB + 3.48, 6.15, C.tileCream);
-        B.box(9.55, yB + 3.45, 5.52, 10.28, yB + 4.10, 6.28, C.leafDark, C.leafBright, false);
-        B.box(8.92, yB + 2.91, 5.65, 9.48, yB + 3.00, 6.22, C.tileCream);
-        B.box(9.05, yB + 3.00, 5.78, 9.35, yB + 3.14, 6.08, C.leafBright, null, false);
-        B.box(8.88, yB + 2.91, 7.25, 10.28, yB + 3.92, 8.95, C.steel);
-        B.box(8.85, yB + 3.02, 7.38, 8.89, yB + 3.80, 8.58, C.matteBlk);
+        // East Countertop Appliances (Calibrated Coffee Maker + Plant + Standard 28L 50×37×29cm Microwave)
+        B.box(9.58, yB + 2.83, 4.18, 10.26, yB + 3.66, 4.86, C.matteBlk);
+        B.box(9.64, yB + 2.90, 4.25, 9.96, yB + 3.28, 4.66, C.steel);
+        B.box(9.72, yB + 2.83, 5.68, 10.16, yB + 3.34, 6.12, C.tileCream);
+        B.box(9.60, yB + 3.30, 5.56, 10.24, yB + 3.86, 6.24, C.leafDark, C.leafBright, false);
+        B.box(8.98, yB + 2.83, 5.68, 9.48, yB + 2.91, 6.18, C.tileCream);
+        B.box(9.10, yB + 2.91, 5.80, 9.36, yB + 3.03, 6.06, C.leafBright, null, false);
+        // Standard 28L Countertop Microwave: 1'-7.5" W × 1'-2.5" D × 11.5" H (50 × 37 × 29 cm)
+        B.box(9.07, yB + 2.83, 7.32, 10.28, yB + 3.79, 8.95, C.steel);
+        B.box(9.04, yB + 2.93, 7.43, 9.08, yB + 3.68, 8.58, C.matteBlk);
 
         // DOUBLE-DOOR REFRIGERATOR — Exact L × H × B: 2'-8.9" (2.742') × 6'-1.2" (6.10') × 2'-5" (2.417')!
         const frH = Math.min(6 + 1.2 / 12, Math.max(3.2, wh - 0.12));
@@ -2096,11 +2130,12 @@
           B.glowBox(0.55, yB + 5.04, 1.30, 1.48, yB + 5.08, 6.65, C.ledWarm);
           B.glowBox(0.55, yB + 5.04, 9.45, 1.48, yB + 5.08, 12.15, C.ledWarm);
 
-          B.box(0.42, yB + 5.38, 6.75, 1.82, yB + 5.66, 9.35, C.steel);
-          B.glowBox(1.10, yB + 5.35, 7.25, 1.35, yB + 5.38, 7.50, C.ledWarm);
-          B.glowBox(1.10, yB + 5.35, 8.60, 1.35, yB + 5.38, 8.85, C.ledWarm);
+          // Standard 65cm range hood centered over hob (Z: 7.00 .. 9.15)
+          B.box(0.42, yB + 5.38, 7.00, 1.78, yB + 5.64, 9.15, C.steel);
+          B.glowBox(1.06, yB + 5.35, 7.35, 1.30, yB + 5.38, 7.60, C.ledWarm);
+          B.glowBox(1.06, yB + 5.35, 8.55, 1.30, yB + 5.38, 8.80, C.ledWarm);
           if (ohTop > 5.75) {
-            B.box(0.42, yB + 5.66, 6.75, 1.55, yB + ohTop, 9.35, C.sageCab);
+            B.box(0.42, yB + 5.64, 7.00, 1.55, yB + ohTop, 9.15, C.sageCab);
           }
           if (wh >= 6.8) {
             B.box(0.55, yB + 5.66, 6.20, 1.45, yB + 6.45, 6.76, C.leafDark, C.leafBright, false);
@@ -4540,6 +4575,7 @@
         addHoneyRing(5.60, y1 + 7.40, 1.60, 1.86, 41.88, 41.98);
         addHoneyRing(4.78, y2 + 6.00, 2.36, 2.62, 30.03, 30.13);
       }
+
 
 
 
