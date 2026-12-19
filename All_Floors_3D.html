@@ -104,8 +104,10 @@
       <button id="btnExt" title="Switch Exterior Facade: Tropical White Arch (default) ↔ Semi-Circ Arch (Tropical Paint)" style="background:#fce7f3;color:#9d174d;border-color:#ec4899;font-weight:600;">🌸 Tropical White Arch</button>
       <button id="btnMood" title="Cycle Lighting Mood: Sunny Day → Golden Hour → Night → CAD Dark">☀ Sunny</button>
       <a href="Electrical_3D.html" style="text-decoration:none;"><button type="button" title="Open Dedicated 3D Electrical, Circuits, Fans, Lights & Peripherals View" style="background:#fef3c7;color:#92400e;border-color:#f59e0b;font-weight:600;">⚡ Electrical 3D</button></a>
+      <a href="All_Floors_Realistic_3D.html?mode=walk&room=gf_foyer" style="text-decoration:none;"><button type="button" title="Walk through the realistic photorealistic 3D house at eye level" style="background:#2563eb;color:#ffffff;border-color:#1d4ed8;font-weight:650;">▸ Realistic Walkthrough</button></a>
     </div>
   </div>
+  <a href="All_Floors_Realistic_3D.html?mode=walk&room=gf_foyer" style="position:fixed;top:10px;right:12px;z-index:9;text-decoration:none;" title="Walk through the realistic 3D house at eye level"><button type="button" style="background:#2563eb;color:#ffffff;border-color:#1d4ed8;font-weight:650;padding:8px 13px;border-radius:10px;box-shadow:0 6px 20px rgba(37,99,235,0.34);">▸ Walk Inside (Realistic)</button></a>
 
   <script>
     (function () {
@@ -2962,7 +2964,7 @@
         B.box(0.375, yB, 36.10, 0.43, yB + tTop, 37.60, C.terraBrick, null, false);
         B.box(4.35, yB, 36.10, 4.40, yB + Math.min(eWh, tTop), 37.60, C.terraBrick, null, false);
         B.box(0.375, yB, 31.55, 0.425, yB + tTop, 36.10, C.oliveStone, null, false);
-        B.box(4.355, yB, 34.05, 4.40, yB + Math.min(eWh, tTop), 36.10, C.oliveStone, null, false);
+        B.box(4.355, yB, 33.55, 4.40, yB + Math.min(eWh, tTop), 36.10, C.oliveStone, null, false);
 
         // 3. Wood-Framed Plant Niche + Hanging 2-Tier Rope Shelf + Matte-Black Shower/Utility Rail on Terracotta Wall!
         if (wh >= 5.0) {
@@ -3032,13 +3034,13 @@
         B.wallZ(0, 0.375, 31.17, 37.60, yB, wh);
         // Low North & East cutaway walls so looking South frames the vibrant Terracotta wall + Teak vanity + Kilim rug!
         B.wallX(0.375, 4.78, 31.17, 31.55, yB, Math.min(wh, 0.85));
-        B.wallZ(4.40, 4.78, 31.55, 37.60, yB, Math.min(wh, 0.85), [HD(31.55, 34.05, false, -1, "D3 · 2'-6\"×7'-0\"", { leafCol: C.hybridTeak })]);
+        B.wallZ(4.40, 4.78, 31.55, 37.60, yB, Math.min(wh, 0.85), [HD(31.55, 33.55, false, -1, "D3 · 2'-0\"×7'-0\"", { leafCol: C.hybridTeak })]);
         addEarthyStyledGFBathFront(B, yB, wh, true);
         B.addDim([0.375, yB + 0.15, 31.00], [4.40, yB + 0.15, 31.00], "4'-0\"");
         B.addDim([4.95, yB + 0.15, 31.55], [4.95, yB + 0.15, 37.60], "6'-1\"");
-        B.addDoorDim([4.59, yB + 1.05, 31.55], [4.59, yB + 1.05, 34.05], "D3 2'-6\"×7'-0\"");
-        B.addDoorDim([0.375, yB + 0.20, 31.72], [1.90, yB + 0.20, 31.72], "1'-6\" WALL LEFT (N)");
-        B.addDoorDim([4.20, yB + 0.20, 34.05], [4.20, yB + 0.20, 37.60], "3'-7\" WALL LEFT (E)");
+        B.addDoorDim([4.59, yB + 1.05, 31.55], [4.59, yB + 1.05, 33.55], "D3 2'-0\"×7'-0\"");
+        B.addDoorDim([0.375, yB + 0.20, 31.72], [2.40, yB + 0.20, 31.72], "2'-0\" WALL LEFT (N)");
+        B.addDoorDim([4.20, yB + 0.20, 33.55], [4.20, yB + 0.20, 37.60], "4'-1\" WALL LEFT (E)");
         B.addDim([0.15, yB, 37.60], [0.15, yB + wh, 37.60], "10'-7\"");
       }
 
@@ -3156,7 +3158,7 @@
         B.wallX(14.72, 22.125, 14.33, 14.71, yB, wh);
 
         B.wallX(0.375, 4.78, 31.17, 31.55, yB, wh);
-        B.wallZ(4.40, 4.78, 31.55, 37.60, yB, wh, [HD(31.55, 34.05, false, -1, "D3 · 2'-6\"×7'-0\" HYBRID TEAK", { leafCol: C.hybridTeak })]);
+        B.wallZ(4.40, 4.78, 31.55, 37.60, yB, wh, [HD(31.55, 33.55, false, -1, "D3 · 2'-0\"×7'-0\" HYBRID TEAK", { leafCol: C.hybridTeak })]);
         B.wallX(0, 10.44, 37.60, 37.98, yB, wh, [
           CW_TEAK(0.98, 3.82),
           FW(4.78, 6.42),
@@ -3224,9 +3226,9 @@
         B.addDoorDim([11.45, yB + 0.18, 0.76], [11.45, yB + 0.18, 9.32], "8'-7\" WALL LEFT (W)");
         B.addDoorDim([17.46, yB + 7.25, -3.15], [19.96, yB + 7.25, -3.15], "D 2'-6\"×7'-0\"");
         B.addDoorDim([17.56, yB + 0.18, -8.79], [17.56, yB + 0.18, -5.84], "2'-11\" CLEAR AHEAD");
-        B.addDoorDim([4.59, yB + 7.25, 31.55], [4.59, yB + 7.25, 34.05], "D3 2'-6\"×7'-0\"");
-        B.addDoorDim([0.375, yB + 0.18, 31.72], [1.90, yB + 0.18, 31.72], "1'-6\" WALL LEFT (N)");
-        B.addDoorDim([4.20, yB + 0.18, 34.05], [4.20, yB + 0.18, 37.60], "3'-7\" WALL LEFT (E)");
+        B.addDoorDim([4.59, yB + 7.25, 31.55], [4.59, yB + 7.25, 33.55], "D3 2'-0\"×7'-0\"");
+        B.addDoorDim([0.375, yB + 0.18, 31.72], [2.40, yB + 0.18, 31.72], "2'-0\" WALL LEFT (N)");
+        B.addDoorDim([4.20, yB + 0.18, 33.55], [4.20, yB + 0.18, 37.60], "4'-1\" WALL LEFT (E)");
         // Ground Floor 6-Seater Dining Dimensions (Shifted toward Storage, 3'-0" Clear Kitchen Path + Clear of D4)
         B.addDoorDim([8.65, yB + 2.75, 19.50], [14.65, yB + 2.75, 19.50], "6-SEATER 6'-0\" L");
         B.addDoorDim([14.65, yB + 2.75, 19.50], [14.65, yB + 2.75, 22.50], "DINING 3'-0\" W");
@@ -4548,6 +4550,9 @@
 
 
 
+
+
+
       let currentLabels = [];
       let opaqueCount = 0, transCount = 0, lineCount = 0, dimLineCount = 0, trailLineCount = 0;
 
@@ -4709,7 +4714,7 @@
 
         if (shadowDirty) renderShadowMap(mood);
 
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = window.devicePixelRatio || 1;
         const W = glCanvas.clientWidth, H = glCanvas.clientHeight;
         if (glCanvas.width !== Math.round(W * dpr) || glCanvas.height !== Math.round(H * dpr)) {
           glCanvas.width = lblCanvas.width = Math.round(W * dpr);
