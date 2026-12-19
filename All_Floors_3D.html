@@ -3162,12 +3162,112 @@
         B.labels.push({ p: [cx + 2.5, yB + 1.2, cz], text: "R 3'-9\" CUT-OUT", kind: 'room' });
       }
 
-      // ---- Build Ground Floor (with Styled Kitchen + Fluted Sliding Door D7 + Rear Utility!)
+      // ---- Minimalist Front Boundary Wall & Main Gate (exact 9'-0" Front Courtyard Setback Z: 41.79..50.83 per Approved Plot 8422 Layout!)
+      function addFrontBoundaryAndGate(B, yB, wh) {
+        const yF = yB - 0.16; // Front Courtyard LVL +0.45m (clean step down from plinth)
+        const wallH = Math.min(wh, 5.05);
+        const pierH = Math.min(wh, 5.35);
+        const lowH = Math.min(wh, 3.65);
+
+        // 1. Front Courtyard Paving (Z: 44.71..50.83, extending 2'-11" porch to full 9'-0" front setback = 60'-0" total plot!)
+        B.box(0, yB - 0.45, 44.71, 22.50, yF, 50.83, C.extPaver, null, false, false, null, 2.0);
+        // Smooth stone entry ramp / threshold outside the Main Gate (Z: 50.83..51.85)
+        B.box(1.30, yB - 0.45, 50.83, 10.70, yB - 0.24, 51.55, C.sidewalkStone, null, false, false, null, 2.0);
+        // Clean porch transition step at Z: 44.71..45.35 across Main Entry
+        B.box(0.40, yF, 44.71, 22.10, yB - 0.08, 45.25, C.sidewalkStone, null, false, false, null, 2.0);
+
+        // 2. Minimalist Side Boundary Walls (West X: 0..0.375 & East X: 22.125..22.50, Z: 41.79..50.18) + Slim Matte-Black Coping
+        B.box(0.00, yF, 41.79, 0.375, yB + wallH, 50.18, C.wall, null, false);
+        B.box(22.125, yF, 41.79, 22.50, yB + wallH, 50.18, C.wall, null, false);
+        B.box(-0.02, yB + wallH, 41.79, 0.40, yB + wallH + 0.08, 50.18, C.matteBlk, null, false);
+        B.box(22.10, yB + wallH, 41.79, 22.52, yB + wallH + 0.08, 50.18, C.matteBlk, null, false);
+
+        // 3. Three Crisp Minimalist Gate & Corner Piers along the Front Plot Line (Z: 50.15..50.83)
+        for (const [px0, px1] of [[0.00, 1.35], [10.65, 11.75], [21.75, 22.50]]) {
+          B.box(px0, yF, 50.15, px1, yB + pierH, 50.83, C.wall, null, false);
+          B.box(px0 - 0.04, yB + pierH, 50.11, px1 + 0.04, yB + pierH + 0.09, 50.87, C.matteBlk, null, false);
+        }
+        // Subtle warm vertical outdoor LED sconce on the Center Gate Pier (street face Z = 50.83)
+        if (pierH >= 4.5) {
+          B.box(11.06, yB + 3.45, 50.83, 11.34, yB + 4.45, 50.95, C.matteBlk, null, false);
+          B.glowBox(11.12, yB + 3.55, 50.92, 11.28, yB + 4.35, 50.99, C.ledWarm);
+        }
+
+        // 4. Minimalist East Front Boundary Wall (X: 11.75..21.75 — screening Guest Room Verandah)
+        // Lower solid white plastered masonry wall + slim matte-black coping
+        B.box(11.75, yF, 50.22, 21.75, yB + lowH, 50.76, C.wall, null, false);
+        B.box(11.75, yB + lowH, 50.18, 21.75, yB + lowH + 0.08, 50.80, C.matteBlk, null, false);
+        // Minimalist vertical privacy slat topper (matte-black frame + warm honey-teak vertical battens)
+        if (wallH > lowH + 0.35) {
+          const sBot = yB + lowH + 0.08, sTop = yB + wallH;
+          B.box(11.75, sTop - 0.08, 50.43, 21.75, sTop, 50.55, C.matteBlk, null, false);
+          for (let sx = 12.00; sx <= 21.52; sx += 0.32) {
+            B.box(sx - 0.055, sBot, 50.45, sx + 0.055, sTop - 0.08, 50.53, C.doorHoney, null, false, false, null, 6.0);
+          }
+        }
+        // Low minimalist built-in planter bed tucked neatly inside the East front boundary wall (Z: 48.90..50.22)
+        B.box(12.05, yF, 48.90, 21.85, yF + 1.25, 50.22, C.wall, null, false);
+        B.box(12.20, yF + 1.18, 49.02, 21.70, yF + 1.30, 50.10, C.extSoil, null, false);
+        for (let bx = 12.80; bx <= 21.10; bx += 1.05) {
+          const j = Math.sin(bx * 2.9) * 0.12;
+          B.ellipsoid(bx, yF + 1.85 + j, 49.55, 0.54, 0.56 + j, 0.44, (Math.round(bx) % 2 === 0) ? C.extTreeDk : C.extTreeMd, 8.0, 5, 4);
+        }
+
+        // 5. Minimalist Main Gate (West Car Parking + Pedestrian Entry: X: 1.35..10.65, 9'-3" wide)
+        const gBot = yF + 0.14, gTop = yB + Math.min(wallH, 5.05);
+        const gZ0 = 50.41, gZ1 = 50.57;
+        // (a) Left Vehicular Gate Leaf (X: 1.42..7.25, 5'-10" wide, closed cleanly)
+        const lx0 = 1.42, lx1 = 7.25;
+        B.box(lx0, gBot, gZ0, lx1, gBot + 0.12, gZ1, C.matteBlk, null, false);
+        B.box(lx0, gTop - 0.12, gZ0, lx1, gTop, gZ1, C.matteBlk, null, false);
+        B.box(lx0, gBot, gZ0, lx0 + 0.12, gTop, gZ1, C.matteBlk, null, false);
+        B.box(lx1 - 0.12, gBot, gZ0, lx1, gTop, gZ1, C.matteBlk, null, false);
+        B.box(lx0 + 0.12, (gBot + gTop) * 0.5 - 0.04, gZ0 + 0.02, lx1 - 0.12, (gBot + gTop) * 0.5 + 0.04, gZ1 - 0.02, C.matteBlk, null, false);
+        for (let sx = lx0 + 0.24; sx <= lx1 - 0.24; sx += 0.26) {
+          B.box(sx - 0.085, gBot + 0.12, gZ0 + 0.03, sx + 0.085, gTop - 0.12, gZ1 - 0.03, C.doorHoney, null, false, false, null, 6.0);
+        }
+        // (b) Right Pedestrian Wicket Leaf (3'-2" wide, aligned with Main Door — swung inward 72° so you can walk straight in!)
+        const hx = 10.56, hz = 50.42, pLen = 3.18;
+        const pAng = 1.26; // 72 deg inward into courtyard (-Z)
+        const pdx = -Math.cos(pAng), pdz = -Math.sin(pAng);
+        const pnx = -pdz, pnz = pdx;
+        const putPedSeg = (u0, u1, yb, yt, th, col, mat = 0.0) => {
+          const h = th * 0.5;
+          const ax = hx + pdx * u0, az = hz + pdz * u0;
+          const bx = hx + pdx * u1, bz = hz + pdz * u1;
+          const c0 = [ax - pnx * h, az - pnz * h], c1 = [bx - pnx * h, bz - pnz * h];
+          const c2 = [bx + pnx * h, bz + pnz * h], c3 = [ax + pnx * h, az + pnz * h];
+          B.poly([[c0[0], yb, c0[1]], [c1[0], yb, c1[1]], [c1[0], yt, c1[1]], [c0[0], yt, c0[1]]], col, null, false, false, mat);
+          B.poly([[c2[0], yb, c2[1]], [c3[0], yb, c3[1]], [c3[0], yt, c3[1]], [c2[0], yt, c2[1]]], col, null, false, false, mat);
+          B.poly([[c0[0], yt, c0[1]], [c1[0], yt, c1[1]], [c2[0], yt, c2[1]], [c3[0], yt, c3[1]]], col, null, false, false, mat);
+          B.poly([[c3[0], yb, c3[1]], [c2[0], yb, c2[1]], [c1[0], yb, c1[1]], [c0[0], yb, c0[1]]], col, null, false, false, mat);
+          B.poly([[c1[0], yb, c1[1]], [c2[0], yb, c2[1]], [c2[0], yt, c2[1]], [c1[0], yt, c1[1]]], col, null, false, false, mat);
+          B.poly([[c3[0], yb, c3[1]], [c0[0], yb, c0[1]], [c0[0], yt, c0[1]], [c3[0], yt, c3[1]]], col, null, false, false, mat);
+        };
+        // Use gateTeak/doorHoney (wood) for open pedestrian gate leaf so walkthrough collision lets you stroll right in!
+        putPedSeg(0, pLen, gBot, gBot + 0.12, 0.14, C.gateTeak, 6.0);
+        putPedSeg(0, pLen, gTop - 0.12, gTop, 0.14, C.gateTeak, 6.0);
+        putPedSeg(0, 0.12, gBot, gTop, 0.14, C.gateTeak, 6.0);
+        putPedSeg(pLen - 0.12, pLen, gBot, gTop, 0.14, C.gateTeak, 6.0);
+        for (let u = 0.24; u <= pLen - 0.24; u += 0.26) {
+          putPedSeg(u - 0.085, u + 0.085, gBot + 0.12, gTop - 0.12, 0.09, C.doorHoney, 6.0);
+        }
+        // Sleek vertical handle bar on pedestrian gate
+        putPedSeg(pLen - 0.26, pLen - 0.20, yB + 2.45, yB + 3.85, 0.24, C.gateTeak, 6.0);
+
+        B.labels.push(
+          { p: [6.0, yB + 1.0, 47.6], text: "FRONT COURTYARD / CAR PARKING (9'-0\")", kind: 'room' },
+          { p: [5.9, yB + 5.6, 50.6], text: "MAIN GATE · 9'-3\"", kind: 'doorDim' }
+        );
+      }
+
+      // ---- Build Ground Floor (with Styled Kitchen + Fluted Sliding Door D7 + Rear Utility + Front Boundary & Gate!)
       function buildGroundFloor(B, yB, wh) {
         B.box(0, yB - 0.45, -9.17, 22.50, yB, 0, C.courtyd);
         B.box(13.25, yB - 0.44, -9.17, 22.50, yB + 0.01, -2.97, C.slab);
         B.box(0, yB - 0.45, 0, 22.50, yB, 41.79, C.slab);
         B.box(0, yB - 0.45, 41.79, 22.50, yB - 0.05, 44.71, C.balcony);
+        addFrontBoundaryAndGate(B, yB, wh);
 
         const WIN_MAX = 8.0;
         const D  = (a, b) => ({ a, b, sill: 0, lintel: 7.0 });
@@ -3827,17 +3927,17 @@
         B.box(22.48, y2 - 0.48, -0.02, 22.56, y2 + 0.04, 44.82, WCOL, null, false);
 
         // =========================================================================
-        // 1. STREET FOREGROUND: Light Stone Sidewalk, Curb, Asphalt & Flanking Trees
+        // 1. STREET FOREGROUND: Light Stone Sidewalk, Curb, Asphalt & Flanking Trees (outside 9'-0" Front Boundary Z = 50.83!)
         // =========================================================================
-        B.box(-5.5, y0 - 0.52, 44.71, 28.0, y0 - 0.40, 51.20, C.sidewalkStone, null, false, false, null, 2.0);
-        B.box(-5.5, y0 - 0.62, 51.20, 28.0, y0 - 0.38, 51.65, C.curbStone, null, false);
-        B.box(-5.5, y0 - 0.68, 51.65, 28.0, y0 - 0.58, 58.00, C.roadAsphalt, null, false);
-        // Tall sunlit tropical street trees flanking left & right (never blocking the facade)
-        addStreetTree(B, -3.6, y0 - 0.40, 48.2, 26.5, 5.2);
-        addStreetTree(B, 26.1, y0 - 0.40, 48.0, 25.0, 5.0);
+        B.box(-5.5, y0 - 0.52, 50.83, 28.0, y0 - 0.40, 55.20, C.sidewalkStone, null, false, false, null, 2.0);
+        B.box(-5.5, y0 - 0.62, 55.20, 28.0, y0 - 0.38, 55.65, C.curbStone, null, false);
+        B.box(-5.5, y0 - 0.68, 55.65, 28.0, y0 - 0.58, 63.00, C.roadAsphalt, null, false);
+        // Tall sunlit tropical street trees flanking left & right (outside boundary line, never blocking the facade)
+        addStreetTree(B, -3.6, y0 - 0.40, 53.0, 26.5, 5.2);
+        addStreetTree(B, 26.1, y0 - 0.40, 52.8, 25.0, 5.0);
 
         // =========================================================================
-        // 2. GROUND FLOOR: Open Entry Porch & Open Guest Room Verandah (NO Front Compound Wall!)
+        // 2. GROUND FLOOR: Minimalist Front Courtyard Entry + Honey-Teak Trim & House Plaque
         // =========================================================================
         // Warm honey-teak circular exterior trim ring around GF 2'-10" Circular Front Toilet Window (cx=2.40, cy=7.75, R=1.42)
         {
@@ -3854,13 +3954,13 @@
         B.box(12.70, y0 + 0.04, 41.78, 12.94, y0 + 8.08, 41.94, C.doorHoney, null, false, false, null, 6.0);
         B.box(20.02, y0 + 0.04, 41.78, 20.26, y0 + 8.08, 41.94, C.doorHoney, null, false, false, null, 6.0);
         B.box(12.70, y0 + 7.84, 41.78, 20.26, y0 + 8.10, 41.94, C.doorHoney, null, false, false, null, 6.0);
-        // Sleek "8422" charcoal brass plaque on open Guest Room front pier + Main Door wall sconce
-        addHousePlaque8422(B, 11.58, y0 + 5.25, 41.80);
+        // Sleek "8422" charcoal brass plaque on Center Front Gate Pier + Main Door wall sconce
+        addHousePlaque8422(B, 11.20, y0 + 2.55, 50.83);
         B.box(4.30, y0 + 4.38, 37.96, 4.70, y0 + 5.22, 38.12, C.doorHoney, null, false, false, null, 6.0);
         B.glowBox(4.36, y0 + 4.46, 38.04, 4.64, y0 + 5.14, 38.15, C.ledWarm);
-        // Flanking Bird-of-Paradise planters tucked neatly at far outer side edges (leaving GF porch 100% open!)
-        addTravelersPalm(B, -0.55, y0 - 0.40, 44.95, 0.96);
-        addTravelersPalm(B, 23.05, y0 - 0.40, 44.95, 0.96);
+        // Flanking Bird-of-Paradise planters tucked neatly outside the front boundary corners
+        addTravelersPalm(B, -1.15, y0 - 0.40, 51.60, 0.94);
+        addTravelersPalm(B, 23.65, y0 - 0.40, 51.60, 0.94);
 
         // Warm recessed GF porch soffit lights
         for (const lx of [3.0, 6.8, 10.0, 16.4]) {
@@ -4447,13 +4547,13 @@
         B.box(22.48, y2 - 0.48, -0.02, 22.56, y2 + 0.04, 44.82, WCOL, null, false);
 
         // =========================================================================
-        // 1. STREET FOREGROUND: Light Concrete Sidewalk, Street & Flanking Trees
+        // 1. STREET FOREGROUND: Light Concrete Sidewalk, Street & Flanking Trees (outside 9'-0" Front Boundary Z = 50.83!)
         // =========================================================================
-        B.box(-5.5, y0 - 0.52, 44.71, 28.0, y0 - 0.40, 51.20, C.sidewalkStone, null, false, false, null, 2.0);
-        B.box(-5.5, y0 - 0.62, 51.20, 28.0, y0 - 0.38, 51.65, C.curbStone, null, false);
-        B.box(-5.5, y0 - 0.68, 51.65, 28.0, y0 - 0.58, 58.00, C.roadAsphalt, null, false);
-        addStreetTree(B, -3.8, y0 - 0.40, 48.2, 25.5, 5.0);
-        addStreetTree(B, 26.2, y0 - 0.40, 48.0, 24.5, 4.8);
+        B.box(-5.5, y0 - 0.52, 50.83, 28.0, y0 - 0.40, 55.20, C.sidewalkStone, null, false, false, null, 2.0);
+        B.box(-5.5, y0 - 0.62, 55.20, 28.0, y0 - 0.38, 55.65, C.curbStone, null, false);
+        B.box(-5.5, y0 - 0.68, 55.65, 28.0, y0 - 0.58, 63.00, C.roadAsphalt, null, false);
+        addStreetTree(B, -3.8, y0 - 0.40, 53.0, 25.5, 5.0);
+        addStreetTree(B, 26.2, y0 - 0.40, 52.8, 24.5, 4.8);
 
         // =========================================================================
         // 2. GROUND FLOOR: Open Exposed Red-Brick Entry Porch & Guest Verandah (NO Front Compound Wall!)
@@ -4472,9 +4572,9 @@
         for (const lx of [3.0, 7.6, 15.8]) {
           B.glowBox(lx - 0.20, y1 - 0.49, 42.10, lx + 0.20, y1 - 0.44, 42.50, C.ledWarm);
         }
-        // Subtle tropical palms tucked neatly at far outer side edges (leaving GF porch 100% open!)
-        addTravelersPalm(B, -0.50, y0 - 0.40, 44.85, 0.92);
-        addTravelersPalm(B, 23.00, y0 - 0.40, 44.85, 0.92);
+        // Subtle tropical palms tucked neatly outside the front boundary corners
+        addTravelersPalm(B, -1.10, y0 - 0.40, 51.55, 0.90);
+        addTravelersPalm(B, 23.60, y0 - 0.40, 51.55, 0.90);
 
         // =========================================================================
         // 3. FIRST FLOOR RIGHT BAY (X: 8.90..22.50): SIGNATURE CANTILEVERED WHITE SEMI-CIRCULAR ARCH FACADE BOX!
@@ -4587,6 +4687,7 @@
         addHoneyRing(5.60, y1 + 7.40, 1.60, 1.86, 41.88, 41.98);
         addHoneyRing(4.78, y2 + 6.00, 2.36, 2.62, 30.03, 30.13);
       }
+
 
 
 
