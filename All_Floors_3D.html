@@ -3162,102 +3162,114 @@
         B.labels.push({ p: [cx + 2.5, yB + 1.2, cz], text: "R 3'-9\" CUT-OUT", kind: 'room' });
       }
 
-      // ---- Minimalist Front Boundary Wall & Main Gate (exact 9'-0" Front Courtyard Setback Z: 41.79..50.83 per Approved Plot 8422 Layout!)
+      // ---- Minimalist Front Boundary Wall (max 4'-0" Metal Grill) & Sliding Front Gate (9'-0" Front Courtyard Setback Z: 41.79..50.83)
       function addFrontBoundaryAndGate(B, yB, wh) {
         const yF = yB - 0.16; // Front Courtyard LVL +0.45m (clean step down from plinth)
-        const wallH = Math.min(wh, 5.05);
-        const pierH = Math.min(wh, 5.35);
-        const lowH = Math.min(wh, 3.65);
+        const wallH = Math.min(wh, 4.00); // Strictly 4'-0" max height for Guest Room metal grill & boundary walls
+        const pierH = Math.min(wh, 4.25); // 4'-3" crisp minimalist gate & corner piers
+        const lowH = Math.min(wh, 1.85);  // 1'-10" solid plastered lower masonry base wall under metal grill
+        const wallTop = yF + wallH;
+        const pierTop = yF + pierH;
+        const lowTop = yF + lowH;
 
         // 1. Front Courtyard Paving (Z: 44.71..50.83, extending 2'-11" porch to full 9'-0" front setback = 60'-0" total plot!)
         B.box(0, yB - 0.45, 44.71, 22.50, yF, 50.83, C.extPaver, null, false, false, null, 2.0);
-        // Smooth stone entry ramp / threshold outside the Main Gate (Z: 50.83..51.85)
-        B.box(1.30, yB - 0.45, 50.83, 10.70, yB - 0.24, 51.55, C.sidewalkStone, null, false, false, null, 2.0);
-        // Clean porch transition step at Z: 44.71..45.35 across Main Entry
+        // Smooth stone entry ramp / threshold outside the Sliding Front Gate (Z: 50.83..51.55)
+        B.box(1.30, yB - 0.45, 50.83, 10.65, yB - 0.24, 51.55, C.sidewalkStone, null, false, false, null, 2.0);
+        // Clean porch transition step at Z: 44.71..45.25 across Main Entry
         B.box(0.40, yF, 44.71, 22.10, yB - 0.08, 45.25, C.sidewalkStone, null, false, false, null, 2.0);
 
-        // 2. Minimalist Side Boundary Walls (West X: 0..0.375 & East X: 22.125..22.50, Z: 41.79..50.18) + Slim Matte-Black Coping
-        B.box(0.00, yF, 41.79, 0.375, yB + wallH, 50.18, C.wall, null, false);
-        B.box(22.125, yF, 41.79, 22.50, yB + wallH, 50.18, C.wall, null, false);
-        B.box(-0.02, yB + wallH, 41.79, 0.40, yB + wallH + 0.08, 50.18, C.matteBlk, null, false);
-        B.box(22.10, yB + wallH, 41.79, 22.52, yB + wallH + 0.08, 50.18, C.matteBlk, null, false);
+        // 2. Minimalist Side Boundary Walls (West X: 0..0.375 & East X: 22.125..22.50, Z: 41.79..50.18, 4'-0" max) + Slim Matte-Black Coping
+        B.box(0.00, yF, 41.79, 0.375, wallTop, 50.18, C.wall, null, false);
+        B.box(22.125, yF, 41.79, 22.50, wallTop, 50.18, C.wall, null, false);
+        B.box(-0.02, wallTop, 41.79, 0.40, wallTop + 0.07, 50.18, C.matteBlk, null, false);
+        B.box(22.10, wallTop, 41.79, 22.52, wallTop + 0.07, 50.18, C.matteBlk, null, false);
 
-        // 3. Three Crisp Minimalist Gate & Corner Piers along the Front Plot Line (Z: 50.15..50.83)
-        for (const [px0, px1] of [[0.00, 1.35], [10.65, 11.75], [21.75, 22.50]]) {
-          B.box(px0, yF, 50.15, px1, yB + pierH, 50.83, C.wall, null, false);
-          B.box(px0 - 0.04, yB + pierH, 50.11, px1 + 0.04, yB + pierH + 0.09, 50.87, C.matteBlk, null, false);
+        // 3. Three Crisp Minimalist Gate & Corner Piers along the Front Plot Line (Z: 50.15..50.83, 4'-3" tall)
+        for (const [px0, px1] of [[0.00, 1.35], [10.60, 11.80], [21.75, 22.50]]) {
+          B.box(px0, yF, 50.15, px1, pierTop, 50.83, C.wall, null, false);
+          B.box(px0 - 0.04, pierTop, 50.11, px1 + 0.04, pierTop + 0.09, 50.87, C.matteBlk, null, false);
         }
-        // Subtle warm vertical outdoor LED sconce on the Center Gate Pier (street face Z = 50.83)
-        if (pierH >= 4.5) {
-          B.box(11.06, yB + 3.45, 50.83, 11.34, yB + 4.45, 50.95, C.matteBlk, null, false);
-          B.glowBox(11.12, yB + 3.55, 50.92, 11.28, yB + 4.35, 50.99, C.ledWarm);
+        // Subtle warm vertical outdoor LED sconce on the Center Gate Pier (street face Z = 50.83, neatly above 8422 plaque)
+        if (pierH >= 3.6) {
+          B.box(11.06, yF + 2.75, 50.83, 11.34, yF + 3.65, 50.95, C.matteBlk, null, false);
+          B.glowBox(11.12, yF + 2.84, 50.92, 11.28, yF + 3.56, 50.99, C.ledWarm);
         }
 
-        // 4. Minimalist East Front Boundary Wall (X: 11.75..21.75 — screening Guest Room Verandah)
-        // Lower solid white plastered masonry wall + slim matte-black coping
-        B.box(11.75, yF, 50.22, 21.75, yB + lowH, 50.76, C.wall, null, false);
-        B.box(11.75, yB + lowH, 50.18, 21.75, yB + lowH + 0.08, 50.80, C.matteBlk, null, false);
-        // Minimalist vertical privacy slat topper (matte-black frame + warm honey-teak vertical battens)
+        // 4. Minimalist East Front Boundary Wall & Metal Grill in Front of Guest Room (X: 11.80..21.75, strictly max 4'-0" tall!)
+        // Lower solid white plastered masonry wall (1'-10") + slim matte-black steel coping
+        B.box(11.80, yF, 50.22, 21.75, lowTop, 50.76, C.wall, null, false);
+        B.box(11.80, lowTop, 50.18, 21.75, lowTop + 0.08, 50.80, C.matteBlk, null, false);
+        // Upper minimalist matte-black vertical metal grill (2'-1" tall -> exact 4'-0" total height above courtyard)
         if (wallH > lowH + 0.35) {
-          const sBot = yB + lowH + 0.08, sTop = yB + wallH;
-          B.box(11.75, sTop - 0.08, 50.43, 21.75, sTop, 50.55, C.matteBlk, null, false);
-          for (let sx = 12.00; sx <= 21.52; sx += 0.32) {
-            B.box(sx - 0.055, sBot, 50.45, sx + 0.055, sTop - 0.08, 50.53, C.doorHoney, null, false, false, null, 6.0);
+          const gBotE = lowTop + 0.08, gTopE = wallTop;
+          const gMidE = (gBotE + gTopE) * 0.5;
+          // Top & bottom matte-black steel channels + slim mid horizontal tie-bar
+          B.box(11.80, gTopE - 0.09, 50.42, 21.75, gTopE, 50.56, C.matteBlk, null, false);
+          B.box(11.80, gBotE, 50.43, 21.75, gBotE + 0.06, 50.55, C.matteBlk, null, false);
+          B.box(11.80, gMidE - 0.025, 50.45, 21.75, gMidE + 0.025, 50.53, C.matteBlk, null, false);
+          // 3 intermediate structural vertical steel posts
+          for (const px of [14.28, 16.77, 19.26]) {
+            B.box(px - 0.045, gBotE, 50.42, px + 0.045, gTopE, 50.56, C.matteBlk, null, false);
+          }
+          // Vertical matte-black square steel grill bars (3.5" on center, crisp modern metal grill)
+          for (let sx = 12.04; sx <= 21.52; sx += 0.29) {
+            B.box(sx - 0.022, gBotE + 0.06, 50.46, sx + 0.022, gTopE - 0.09, 50.52, C.matteBlk, null, false);
           }
         }
-        // Low minimalist built-in planter bed tucked neatly inside the East front boundary wall (Z: 48.90..50.22)
-        B.box(12.05, yF, 48.90, 21.85, yF + 1.25, 50.22, C.wall, null, false);
-        B.box(12.20, yF + 1.18, 49.02, 21.70, yF + 1.30, 50.10, C.extSoil, null, false);
-        for (let bx = 12.80; bx <= 21.10; bx += 1.05) {
-          const j = Math.sin(bx * 2.9) * 0.12;
-          B.ellipsoid(bx, yF + 1.85 + j, 49.55, 0.54, 0.56 + j, 0.44, (Math.round(bx) % 2 === 0) ? C.extTreeDk : C.extTreeMd, 8.0, 5, 4);
+        // Low minimalist built-in planter bed shifted cleanly North (Z: 48.55..49.68) to leave a 5.5" unobstructed sliding-gate pocket!
+        B.box(12.15, yF, 48.55, 21.85, yF + 1.15, 49.68, C.wall, null, false);
+        B.box(12.28, yF + 1.08, 48.66, 21.72, yF + 1.20, 49.57, C.extSoil, null, false);
+        for (let bx = 12.90; bx <= 21.15; bx += 1.04) {
+          const j = Math.sin(bx * 2.9) * 0.10;
+          B.ellipsoid(bx, yF + 1.65 + j, 49.12, 0.48, 0.48 + j, 0.36, (Math.round(bx) % 2 === 0) ? C.extTreeDk : C.extTreeMd, 8.0, 5, 4);
         }
 
-        // 5. Minimalist Main Gate (West Car Parking + Pedestrian Entry: X: 1.35..10.65, 9'-3" wide)
-        const gBot = yF + 0.14, gTop = yB + Math.min(wallH, 5.05);
-        const gZ0 = 50.41, gZ1 = 50.57;
-        // (a) Left Vehicular Gate Leaf (X: 1.42..7.25, 5'-10" wide, closed cleanly)
-        const lx0 = 1.42, lx1 = 7.25;
-        B.box(lx0, gBot, gZ0, lx1, gBot + 0.12, gZ1, C.matteBlk, null, false);
-        B.box(lx0, gTop - 0.12, gZ0, lx1, gTop, gZ1, C.matteBlk, null, false);
-        B.box(lx0, gBot, gZ0, lx0 + 0.12, gTop, gZ1, C.matteBlk, null, false);
-        B.box(lx1 - 0.12, gBot, gZ0, lx1, gTop, gZ1, C.matteBlk, null, false);
-        B.box(lx0 + 0.12, (gBot + gTop) * 0.5 - 0.04, gZ0 + 0.02, lx1 - 0.12, (gBot + gTop) * 0.5 + 0.04, gZ1 - 0.02, C.matteBlk, null, false);
-        for (let sx = lx0 + 0.24; sx <= lx1 - 0.24; sx += 0.26) {
-          B.box(sx - 0.085, gBot + 0.12, gZ0 + 0.03, sx + 0.085, gTop - 0.12, gZ1 - 0.03, C.doorHoney, null, false, false, null, 6.0);
+        // 5. Minimalist Metal-Grill Sliding Front Gate (West Opening X: 1.35..10.60 = 9'-3" clear, max 4'-0" tall)
+        // Slides cleanly EAST behind the Center Pier & East Guest-Room Boundary Wall along recessed floor rail (Z: 49.94..50.08)!
+        // (a) Continuous brushed-steel floor slide track (flush on paving, zero collision obstacle for walking in)
+        B.box(1.35, yF, 49.95, 20.65, yF + 0.06, 50.07, C.steel, null, false);
+        // (b) West pier latch receiver channel & Center pier top guide roller bracket
+        B.box(1.35, yF + 0.06, 49.90, 1.44, wallTop, 50.12, C.matteBlk, null, false);
+        if (wallH > 1.2) {
+          B.box(10.60, wallTop - 0.14, 49.86, 10.98, wallTop + 0.04, 50.16, C.matteBlk, null, false);
+          B.box(10.66, wallTop - 0.12, 49.88, 10.92, wallTop + 0.02, 49.94, C.steel, null, false);
         }
-        // (b) Right Pedestrian Wicket Leaf (3'-2" wide, aligned with Main Door — swung inward 72° so you can walk straight in!)
-        const hx = 10.56, hz = 50.42, pLen = 3.18;
-        const pAng = 1.26; // 72 deg inward into courtyard (-Z)
-        const pdx = -Math.cos(pAng), pdz = -Math.sin(pAng);
-        const pnx = -pdz, pnz = pdx;
-        const putPedSeg = (u0, u1, yb, yt, th, col, mat = 0.0) => {
-          const h = th * 0.5;
-          const ax = hx + pdx * u0, az = hz + pdz * u0;
-          const bx = hx + pdx * u1, bz = hz + pdz * u1;
-          const c0 = [ax - pnx * h, az - pnz * h], c1 = [bx - pnx * h, bz - pnz * h];
-          const c2 = [bx + pnx * h, bz + pnz * h], c3 = [ax + pnx * h, az + pnz * h];
-          B.poly([[c0[0], yb, c0[1]], [c1[0], yb, c1[1]], [c1[0], yt, c1[1]], [c0[0], yt, c0[1]]], col, null, false, false, mat);
-          B.poly([[c2[0], yb, c2[1]], [c3[0], yb, c3[1]], [c3[0], yt, c3[1]], [c2[0], yt, c2[1]]], col, null, false, false, mat);
-          B.poly([[c0[0], yt, c0[1]], [c1[0], yt, c1[1]], [c2[0], yt, c2[1]], [c3[0], yt, c3[1]]], col, null, false, false, mat);
-          B.poly([[c3[0], yb, c3[1]], [c2[0], yb, c2[1]], [c1[0], yb, c1[1]], [c0[0], yb, c0[1]]], col, null, false, false, mat);
-          B.poly([[c1[0], yb, c1[1]], [c2[0], yb, c2[1]], [c2[0], yt, c2[1]], [c1[0], yt, c1[1]]], col, null, false, false, mat);
-          B.poly([[c3[0], yb, c3[1]], [c0[0], yb, c0[1]], [c0[0], yt, c0[1]], [c3[0], yt, c3[1]]], col, null, false, false, mat);
-        };
-        // Use gateTeak/doorHoney (wood) for open pedestrian gate leaf so walkthrough collision lets you stroll right in!
-        putPedSeg(0, pLen, gBot, gBot + 0.12, 0.14, C.gateTeak, 6.0);
-        putPedSeg(0, pLen, gTop - 0.12, gTop, 0.14, C.gateTeak, 6.0);
-        putPedSeg(0, 0.12, gBot, gTop, 0.14, C.gateTeak, 6.0);
-        putPedSeg(pLen - 0.12, pLen, gBot, gTop, 0.14, C.gateTeak, 6.0);
-        for (let u = 0.24; u <= pLen - 0.24; u += 0.26) {
-          putPedSeg(u - 0.085, u + 0.085, gBot + 0.12, gTop - 0.12, 0.09, C.doorHoney, 6.0);
+        // (c) Sliding Metal-Grill Gate Leaf (9'-4" wide, shown slid open 4'-0" East -> X: 5.35..14.70 so you can walk straight in!)
+        const gx0 = 5.35, gx1 = 14.70;
+        const gBot = yF + 0.16, gTop = wallTop;
+        const gZ0 = 49.94, gZ1 = 50.08;
+        if (gTop > gBot + 0.35) {
+          // Bottom heavy steel V-groove roller carriages riding on the floor slide track
+          for (const rx of [gx0 + 0.85, gx1 - 0.85]) {
+            B.box(rx - 0.18, yF + 0.05, 49.96, rx + 0.18, gBot + 0.04, 50.06, C.steel, null, false);
+            B.box(rx - 0.24, gBot - 0.04, 49.93, rx + 0.24, gBot + 0.08, 50.09, C.matteBlk, null, false);
+          }
+          // Outer matte-black rectangular steel perimeter frame + 2 vertical structural dividers + mid rail
+          B.box(gx0, gBot, gZ0, gx1, gBot + 0.14, gZ1, C.matteBlk, null, false);
+          B.box(gx0, gTop - 0.12, gZ0, gx1, gTop, gZ1, C.matteBlk, null, false);
+          B.box(gx0, gBot, gZ0, gx0 + 0.12, gTop, gZ1, C.matteBlk, null, false);
+          B.box(gx1 - 0.12, gBot, gZ0, gx1, gTop, gZ1, C.matteBlk, null, false);
+          for (const dx of [gx0 + 3.12, gx0 + 6.24]) {
+            B.box(dx - 0.045, gBot + 0.14, gZ0, dx + 0.045, gTop - 0.12, gZ1, C.matteBlk, null, false);
+          }
+          const gMid = (gBot + gTop) * 0.5;
+          B.box(gx0 + 0.12, gMid - 0.03, gZ0 + 0.02, gx1 - 0.12, gMid + 0.03, gZ1 - 0.02, C.matteBlk, null, false);
+          // Vertical matte-black square steel grill bars (3.5" on center, matching Guest Room metal grill!)
+          for (let sx = gx0 + 0.29; sx <= gx1 - 0.24; sx += 0.29) {
+            B.box(sx - 0.022, gBot + 0.14, gZ0 + 0.04, sx + 0.022, gTop - 0.12, gZ1 - 0.04, C.matteBlk, null, false);
+          }
+          // Sleek brushed-steel vertical pull handle & matte-black latch plate near the leading West edge
+          if (wallH >= 3.2) {
+            B.box(gx0 + 0.12, yF + 2.15, gZ0 - 0.01, gx0 + 0.42, yF + 3.20, gZ1 + 0.01, C.matteBlk, null, false);
+            B.box(gx0 + 0.24, yF + 2.25, gZ0 - 0.09, gx0 + 0.30, yF + 3.12, gZ1 + 0.09, C.steel, null, false);
+          }
         }
-        // Sleek vertical handle bar on pedestrian gate
-        putPedSeg(pLen - 0.26, pLen - 0.20, yB + 2.45, yB + 3.85, 0.24, C.gateTeak, 6.0);
 
         B.labels.push(
-          { p: [6.0, yB + 1.0, 47.6], text: "FRONT COURTYARD / CAR PARKING (9'-0\")", kind: 'room' },
-          { p: [5.9, yB + 5.6, 50.6], text: "MAIN GATE · 9'-3\"", kind: 'doorDim' }
+          { p: [6.0, yB + 1.0, 47.4], text: "FRONT COURTYARD / CAR PARKING (9'-0\")", kind: 'room' },
+          { p: [5.9, yF + 4.65, 50.4], text: "SLIDING METAL GATE · 9'-3\" (4' MAX)", kind: 'doorDim' },
+          { p: [16.8, yF + 4.55, 50.6], text: "4'-0\" METAL GRILL WALL", kind: 'doorDim' }
         );
       }
 
@@ -3954,8 +3966,8 @@
         B.box(12.70, y0 + 0.04, 41.78, 12.94, y0 + 8.08, 41.94, C.doorHoney, null, false, false, null, 6.0);
         B.box(20.02, y0 + 0.04, 41.78, 20.26, y0 + 8.08, 41.94, C.doorHoney, null, false, false, null, 6.0);
         B.box(12.70, y0 + 7.84, 41.78, 20.26, y0 + 8.10, 41.94, C.doorHoney, null, false, false, null, 6.0);
-        // Sleek "8422" charcoal brass plaque on Center Front Gate Pier + Main Door wall sconce
-        addHousePlaque8422(B, 11.20, y0 + 2.55, 50.83);
+        // Sleek "8422" charcoal brass plaque on Center Front Gate Pier (neatly below LED sconce on 4'-3" pier) + Main Door wall sconce
+        addHousePlaque8422(B, 11.20, y0 + 1.78, 50.83);
         B.box(4.30, y0 + 4.38, 37.96, 4.70, y0 + 5.22, 38.12, C.doorHoney, null, false, false, null, 6.0);
         B.glowBox(4.36, y0 + 4.46, 38.04, 4.64, y0 + 5.14, 38.15, C.ledWarm);
         // Flanking Bird-of-Paradise planters tucked neatly outside the front boundary corners
@@ -4687,6 +4699,7 @@
         addHoneyRing(5.60, y1 + 7.40, 1.60, 1.86, 41.88, 41.98);
         addHoneyRing(4.78, y2 + 6.00, 2.36, 2.62, 30.03, 30.13);
       }
+
 
 
 
