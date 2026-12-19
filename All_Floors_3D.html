@@ -2003,14 +2003,13 @@
         B.labels.push({ p: [1.40, yB + 3.25, -1.25], text: 'WASHING MACHINE', kind: 'san' });
         B.labels.push({ p: [1.40, yB + 3.25, -3.30], text: 'DISHWASHER', kind: 'san' });
 
-        // 2. Warm Creamy Alabaster Interior Kitchen Wall Finish + Cream Subway Tile Backsplash
+        // 2. Warm Creamy Alabaster Interior Kitchen Wall Finish (strictly clear of full-height North glass bays!)
         B.box(0.375, yB, 0.76, 0.42, yB + wh, 12.32, C.warmPlaster, null, false);
         B.box(10.39, yB, 0.76, 10.44, yB + wh, 12.32, C.warmPlaster, null, false);
-        B.box(0.375, yB, 0.76, 4.40, yB + Math.min(wh, 3.2), 0.81, C.warmPlaster, null, false);
-        B.box(7.42, yB, 0.76, 10.44, yB + Math.min(wh, 3.2), 0.81, C.warmPlaster, null, false);
-        if (wh > 8.0) {
-          B.box(0.375, yB + 8.0, 0.76, 10.44, yB + wh, 0.81, C.warmPlaster, null, false);
-        }
+        B.box(0.375, yB, 0.76, 1.66, yB + wh, 0.81, C.warmPlaster, null, false);
+        B.box(9.16, yB, 0.76, 10.44, yB + wh, 0.81, C.warmPlaster, null, false);
+        B.box(1.66, yB, 0.76, 2.46, yB + Math.min(wh, 2.83), 0.81, C.warmPlaster, null, false);
+        B.box(8.36, yB, 0.76, 9.16, yB + Math.min(wh, 2.83), 0.81, C.warmPlaster, null, false);
 
         // Exact Fridge constants: L = 2'-8.9" (2.7417 ft along Z), H = 6'-1.2" (6.10 ft), B = 2'-5" (2.4167 ft depth from East wall)
         const zFr1 = 12.28, zFr0 = 12.28 - (2 + 8.9 / 12); // zFr0 = 9.5383 (Slab extended to 8'-10"!)
@@ -2179,20 +2178,22 @@
         B.box(0, yB - 0.45, -9.17, 13.25, yB, 0, C.courtyd);
         B.box(0, yB - 0.45, 0, 11.20, yB, 13.50, C.slab);
 
+        const K_WIN_TOP = FL_H - 0.45; // Flush with 1st-floor ceiling slab soffit (10'-1.6")
         const WT_BLK = (a, b, s = 3.33, l = 7.0) => ({ a, b, sill: s, lintel: l, kind: 'stdWin', frameCol: C.matteBlk });
-        const FD7 = (a, b) => ({ a, b, sill: 0, lintel: 9.5, doorH: 7.0, kind: 'flutedSlide', tag: 'D7 · GLASS DOOR + TOP WIN' });
+        const FD7 = (a, b) => ({ a, b, sill: 0, lintel: K_WIN_TOP, doorH: 7.0, kind: 'flutedSlide', tag: 'D7 · GLASS DOOR + FULL-HT TOP WIN' });
 
         // True Rear Courtyard West & North boundary walls (5'-11" high, matching Ground Floor plan!)
         const bWallH = Math.min(wh, 5.9);
         B.wallX(0, 13.25, -9.17, -8.79, yB, bWallH);
         B.wallZ(0, 0.375, -8.79, 0, yB, bWallH);
 
-        // Main North Kitchen Wall: Cohesive 7'-6"×2'-6" 3-Bay Clerestory Ribbon Window (7'-0"–9'-6") unified with centered 2'-6"×7'-0" D7!
-        const CLER = (a, b) => ({ a, b, sill: 6.90, lintel: 9.5, kind: 'stdWin', frameCol: C.matteBlk });
+        // Main North Kitchen Wall: Full-Height Floor-to-Ceiling Glass Wall (7'-6" W × 10'-1" H) unified with centered D7!
+        const K_FULL = (a, b) => ({ a, b, sill: 0, lintel: K_WIN_TOP, kind: 'stdWin', frameCol: C.matteBlk });
+        const K_CTR  = (a, b) => ({ a, b, sill: 2.83, lintel: K_WIN_TOP, kind: 'stdWin', frameCol: C.matteBlk });
         B.wallX(0, 11.19, 0, 0.76, yB, wh, [
-          CLER(1.66, 4.16),
+          K_CTR(1.66, 2.46), K_FULL(2.46, 4.16),
           FD7(4.16, 6.66),
-          CLER(6.66, 9.16)
+          K_FULL(6.66, 8.36), K_CTR(8.36, 9.16)
         ]);
         B.wallZ(0, 0.375, 0.76, 12.70, yB, wh);
         B.wallZ(10.44, 11.19, 0.76, 12.70, yB, wh);
@@ -2209,7 +2210,7 @@
         B.addDoorDim([4.26, yB + 0.16, 3.26], [4.26, yB + 0.16, 12.32], "9'-1\" AISLE LEFT");
         B.addDoorDim([0.375, yB + 0.16, 1.00], [4.16, yB + 0.16, 1.00], "3'-9\" WALL LEFT (W)");
         B.addDoorDim([6.66, yB + 0.16, 1.00], [10.44, yB + 0.16, 1.00], "3'-9\" WALL LEFT (E)");
-        B.addDim([1.66, yB + 9.65, 0.90], [9.16, yB + 9.65, 0.90], "CLERESTORY 7'-6\"×2'-6\" (3×2'-6\")");
+        B.addDim([1.66, yB + 10.25, 0.90], [9.16, yB + 10.25, 0.90], "FULL-HT GLASS WALL 7'-6\"×10'-1\"");
         B.addDim([0.15, yB, 12.70], [0.15, yB + wh, 12.70], "10'-7\"");
       }
 
@@ -3158,9 +3159,10 @@
         B.box(0, yB - 0.45, 41.79, 22.50, yB - 0.05, 44.71, C.balcony);
 
         const WIN_MAX = 8.0;
+        const K_WIN_TOP = FL_H - 0.45; // Flush with 1st-floor ceiling slab soffit (10'-1.6")
         const D  = (a, b) => ({ a, b, sill: 0, lintel: 7.0 });
         const WT_BLK = (a, b, s = 3.33, l = 7.0) => ({ a, b, sill: s, lintel: l, kind: 'stdWin', frameCol: C.matteBlk });
-        const FD7 = (a, b) => ({ a, b, sill: 0, lintel: 9.5, doorH: 7.0, kind: 'flutedSlide', tag: 'D7 · GLASS DOOR + TOP WIN' });
+        const FD7 = (a, b) => ({ a, b, sill: 0, lintel: K_WIN_TOP, doorH: 7.0, kind: 'flutedSlide', tag: 'D7 · GLASS DOOR + FULL-HT TOP WIN' });
         const BW = (a, b) => ({ a, b, sill: 6.75, lintel: FL_H - 1.0, kind: 'bathWin' });
         const BW_OAK = (a, b) => ({ a, b, sill: 6.75, lintel: FL_H - 1.0, kind: 'bathWin', frameCol: C.blondeOak });
         const CW_TEAK = (a, b, s = 6.33, l = 9.17) => ({ a, b, sill: s, lintel: l, kind: 'circleWin', frameCol: C.teakVanity, mullions: 'horiz' });
@@ -3177,17 +3179,19 @@
         B.wallX(13.25, 22.125, -3.34, -2.97, yB, wh, [HD(17.46, 19.96, false, -1, "D · 2'-6\"×7'-0\" HYBRID OAK", { leafCol: C.hybridOak })]);
         B.wallZ(16.92, 17.29, -2.97, 0, yB, wh);
 
-        // Main North Wall: Cohesive 7'-6"×2'-6" 3-Bay Kitchen Clerestory Window (7'-0"–9'-6") + Centered 2'-6"×7'-0" D7 + Rear Bedroom Slider!
-        const CLER = (a, b) => ({ a, b, sill: 6.90, lintel: 9.5, kind: 'stdWin', frameCol: C.matteBlk });
+        // Main North Wall: Full-Height Floor-to-Ceiling Kitchen Glass Wall (7'-6" W × 10'-1" H) + Centered D7 + Rear Bedroom Slider!
+        const K_FULL = (a, b) => ({ a, b, sill: 0, lintel: K_WIN_TOP, kind: 'stdWin', frameCol: C.matteBlk });
+        const K_CTR  = (a, b) => ({ a, b, sill: 2.83, lintel: K_WIN_TOP, kind: 'stdWin', frameCol: C.matteBlk });
         B.wallX(0, 22.50, 0, 0.76, yB, wh, [
-          CLER(1.66, 4.16), FD7(4.16, 6.66), CLER(6.66, 9.16),
+          K_CTR(1.66, 2.46), K_FULL(2.46, 4.16), FD7(4.16, 6.66), K_FULL(6.66, 8.36), K_CTR(8.36, 9.16),
           SW(11.19, 16.92, true, 1, 'SLIDING DOOR + GLASS + V-SLIDE WIN'), D(17.29, 20.125)
         ]);
         B.wallZ(0, 0.375, 0.76, 37.98, yB, wh);
         B.wallZ(22.125, 22.50, 0.76, 41.79, yB, wh);
 
         B.wallZ(10.44, 11.19, 0.76, 12.70, yB, wh);
-        B.wallX(0.375, 10.44, 12.32, 12.70, yB, wh, [D(4.40, 10.44)]); // 6'-0" OP
+        // Full-height open 6'-0" Kitchen-to-Lobby entrance (no top drop wall above X: 4.40..10.44!)
+        B.wallX(0.375, 4.40, 12.32, 12.70, yB, wh);
         B.wallX(11.19, 15.09, 12.32, 12.70, yB, wh, [HD(11.19, 14.19, false, -1, "D4 · 3'-0\"×7'-0\" LVL OAK", { leafCol: C.lvlOak })]);
         B.wallZ(14.72, 15.09, 12.70, 14.71, yB, wh);
         B.wallX(14.72, 22.125, 14.33, 14.71, yB, wh);
@@ -3249,7 +3253,7 @@
         B.addDim([11.19, yB + 0.2, 10.6], [22.125, yB + 0.2, 10.6], "BED 11'-0\"×13'-7\"");
         B.addDim([0.375, yB + 0.2, 34.5], [4.40, yB + 0.2, 34.5], "BATH 4'-0\"×6'-1\"");
         B.addDim([11.19, yB + 0.2, 37.2], [22.125, yB + 0.2, 37.2], "GUEST 11'-0\"×11'-10\"");
-        B.addDim([1.66, yB + 9.75, -0.35], [9.16, yB + 9.75, -0.35], "KITCHEN CLERESTORY 7'-6\"×2'-6\" (3×2'-6\")");
+        B.addDim([1.66, yB + 10.25, -0.35], [9.16, yB + 10.25, -0.35], "FULL-HT KITCHEN GLASS 7'-6\"×10'-1\"");
         B.addDoorDim([4.16, yB + 7.18, -0.35], [6.66, yB + 7.18, -0.35], "D7 2'-6\"×7'-0\" (IN)");
         B.addDoorDim([4.26, yB + 0.18, 3.26], [4.26, yB + 0.18, 12.32], "9'-1\" AISLE LEFT");
         B.addDim([11.19, yB + 8.35, -0.35], [16.92, yB + 8.35, -0.35], "W5 5'-9\"×8'-0\"");
@@ -4575,6 +4579,7 @@
         addHoneyRing(5.60, y1 + 7.40, 1.60, 1.86, 41.88, 41.98);
         addHoneyRing(4.78, y2 + 6.00, 2.36, 2.62, 30.03, 30.13);
       }
+
 
 
 
