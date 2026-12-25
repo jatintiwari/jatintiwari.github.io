@@ -1515,9 +1515,9 @@
       }
 
       // ---- Furniture & Sanitaryware Primitives (in feet, calibrated to true real-world dimensions)
-      function addKingBed(B, xHead, cz, yB, tag) {
+      function addKingBed(B, xHead, cz, yB, tag, tblW = 1.35) {
         // Standard Indian King Bed: 6'-0" W × 6'-6" L (183 × 198 cm), raised frame + 7" mattress (total 1'-6.5" H) + slim 2.5" headboard
-        const bl = 6.5, bw = 6.0, tblD = 1.25, tblW = 1.35;
+        const bl = 6.5, bw = 6.0, tblD = 1.25;
         const xFoot = xHead - bl, z0 = cz - bw / 2, z1 = cz + bw / 2;
         // 4 short tapered oak legs (4" floor clearance so bed feels airy, not a solid floor block)
         for (const lx of [xFoot + 0.18, xHead - 0.38]) {
@@ -1982,13 +1982,14 @@
         );
       }
 
-      function addTV(B, x0, z0, x1, z1, yB, wh) {
+      function addTV(B, x0, z0, x1, z1, yB, wh, tvInch = null) {
         // Slim floating oak TV console (1'-0.5" deep, 1'-5" top) + true 16:9 ultra-slim wall-mounted LED TV (0.8" thick)
         const alongZ = (z1 - z0) > (x1 - x0);
+        const exactW = tvInch ? (tvInch * 16 / Math.hypot(16, 9)) / 12 : null;
         if (alongZ) {
           const cx1 = Math.min(x1, x0 + 1.05);
           B.box(x0, yB + 0.42, z0, cx1, yB + 1.45, z1, C.wood);
-          const tvW = Math.min(3.85, Math.max(2.60, (z1 - z0) - 0.35)); // 43"–50" 16:9 screen
+          const tvW = exactW || Math.min(3.85, Math.max(2.60, (z1 - z0) - 0.35)); // 43"–55" 16:9 screen
           const tvH = tvW * 9 / 16;
           const zc = (z0 + z1) / 2;
           const yBot = 2.45, yTop = Math.min(yBot + tvH, Math.max(2.6, wh - 0.3));
@@ -1996,7 +1997,7 @@
         } else {
           const cz1 = Math.min(z1, z0 + 1.05);
           B.box(x0, yB + 0.42, z0, x1, yB + 1.45, cz1, C.wood);
-          const tvW = Math.min(3.85, Math.max(2.60, (x1 - x0) - 0.35));
+          const tvW = exactW || Math.min(3.85, Math.max(2.60, (x1 - x0) - 0.35));
           const tvH = tvW * 9 / 16;
           const xc = (x0 + x1) / 2;
           const yBot = 2.45, yTop = Math.min(yBot + tvH, Math.max(2.6, wh - 0.3));
@@ -4066,8 +4067,8 @@
         B.wallZ(12.85, 13.24, 12.32, 14.58, yB, wh);
         B.wallX(12.85, 22.125, 14.21, 14.58, yB, wh);
 
-        // Front bedroom north wall with 3'-0" x 2'-0" desk alcove carved out of Lobby at NE corner
-        B.wallX(0.375, 19.125, 29.17, 29.55, yB, wh, [HD(9.18, 12.18, true, 1, "D10 · 3'-0\"×7'-0\" LVL OAK", { leafCol: C.lvlOak, ang: 2.88 })]);
+        // Front bedroom north wall with 3'-0" x 2'-0" desk alcove carved out of Lobby at NE corner; D10 hinged West (opens toward dresser!)
+        B.wallX(0.375, 19.125, 29.17, 29.55, yB, wh, [HD(9.18, 12.18, false, 1, "D10 · 3'-0\"×7'-0\" LVL OAK", { leafCol: C.lvlOak, ang: 1.48 })]);
         B.wallZ(18.75, 19.125, 27.17, 29.55, yB, wh);
         B.wallX(18.75, 22.125, 27.17, 27.55, yB, wh);
         B.wallZ(8.42, 9.18, 29.55, 41.03, yB, wh, [D(29.55, 34.58)]); // 5'-0" OP to Dress
@@ -4112,16 +4113,16 @@
         addGreenStyledFFBath2(B, yB, wh, false);
         // 1st Floor Lobby Reading Nook + Big L-Shaped Bookshelves on Walls Adjoining Front Room!
         addFFReadingNook(B, yB, wh);
-        addKingBed(B, 22.125, 36.40, yB, 'BD-3');
+        addKingBed(B, 22.125, 36.75, yB, 'BD-3', 1.12);
         // Built-in 3'-0" x 2'-0" study desk inside NE alcove (X: 19.125..22.125, Z: 27.55..29.55)
         B.box(19.125, yB + 2.30, 27.55, 22.125, yB + 2.55, 29.55, C.oakCounter, C.oakTop);
         B.box(19.125, yB, 27.55, 19.25, yB + 2.30, 29.45, C.oakCounter);
         B.box(22.00, yB, 27.55, 22.125, yB + 2.30, 29.45, C.oakCounter);
-        // Tucked study chair facing north into alcove (generous 1'-10" clear to north bedside table at Z=31.93)
+        // Tucked study chair facing north into alcove (generous 2'-5" clear to north bedside table at Z=32.51)
         B.box(19.95, yB, 28.90, 21.15, yB + 1.55, 30.10, C.pillow);
         B.box(19.95, yB + 1.55, 29.95, 21.15, yB + 2.75, 30.10, C.pillow);
         B.labels.push({ p: [20.625, yB + 3.05, 28.55], text: 'DESK 3\'×2\'', kind: 'tag' });
-        addTV(B, 9.18, 34.68, 10.23, 38.12, yB, wh);
+        addTV(B, 9.18, 34.62, 10.23, 38.88, yB, wh, 55);
 
         B.labels.push(
           { p: [4.5, yB + 0.9, 4.0], text: 'GREY STYLED BATH', kind: 'room' },
@@ -4155,7 +4156,7 @@
         B.addDoorDim([12.18, yB + 0.18, 29.85], [19.125, yB + 0.18, 29.85], "6'-11\" WALL (N)");
         B.addDoorDim([19.125, yB + 2.85, 28.55], [22.125, yB + 2.85, 28.55], "DESK 3'-0\" W");
         B.addDoorDim([19.38, yB + 2.85, 27.55], [19.38, yB + 2.85, 29.55], "2'-0\" D");
-        B.addDoorDim([21.50, yB + 0.18, 27.55], [21.50, yB + 0.18, 31.93], "4'-5\" TO BED TABLE");
+        B.addDoorDim([21.50, yB + 0.18, 27.55], [21.50, yB + 0.18, 32.51], "5'-0\" TO BED TABLE");
         B.addDoorDim([14.40, yB + 0.18, 29.55], [14.40, yB + 0.18, 41.03], "11'-6\" DEPTH");
         B.addDoorDim([5.92, yB + 7.25, 34.40], [8.42, yB + 7.25, 34.40], "D9 2'-6\"×7'-0\"");
         B.addDoorDim([8.15, yB + 0.18, 37.08], [8.15, yB + 0.18, 41.03], "3'-11\" WALL LEFT (E)");
@@ -5360,6 +5361,7 @@
         addHoneyRing(5.60, y1 + 7.40, 1.60, 1.86, 41.88, 41.98);
         addHoneyRing(4.78, y2 + 6.00, 2.36, 2.62, 30.03, 30.13);
       }
+
 
 
 
