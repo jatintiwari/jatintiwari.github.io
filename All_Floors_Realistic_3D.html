@@ -2276,6 +2276,124 @@
         B.addDim([0.15, yB, 7.29], [0.15, yB + wh, 7.29], "10'-7\"");
       }
 
+      // ---- CONTINUOUS MATTE-BLACK U-LOOP & STRAIGHT BAR STAIRCASE GRILL (Zero breaks from GF -> 1F -> 2F!)
+      const STAIR_RAIL_H = 3.33;  // 3'-4" (40") uniform height across all stair flights & 1F/2F cutouts (zero vertical step!)
+      const GRILL_OFF    = 0.06;  // 0.72" fascia standoff proud of crisp white stringer / slab cutout rim
+      const BAR_HALF     = 0.023; // ~0.55" slim matte-black wrought-iron square baluster
+      const RAIL_HW      = 0.046; // ~1.1" slim continuous matte-black top handrail width
+      const RAIL_HH      = 0.028; // ~0.67" slim continuous matte-black top handrail height
+      const BRK_DROP     = 0.34;  // ~4.1" side-mount fascia bracket below tread / slab top
+      const FORK_STEM_H  = 0.54;  // ~6.5" vertical stem above tread / slab top before smooth semicircular U-loop
+
+      // Solid 3D rectangular metal bar from p0 to p1 with right-handed outward normals (renders cleanly in WebGL + PBR!)
+      function addMetalBar(B, p0, p1, hw = BAR_HALF, hh = BAR_HALF, col = C.matteBlk, ext = 0.0) {
+        const dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
+        const len = Math.hypot(dx, dy, dz);
+        if (len < 1e-5) return;
+        const ux = dx / len, uy = dy / len, uz = dz / len;
+        const a = ext > 0 ? [p0[0] - ux * ext, p0[1] - uy * ext, p0[2] - uz * ext] : p0;
+        const b = ext > 0 ? [p1[0] + ux * ext, p1[1] + uy * ext, p1[2] + uz * ext] : p1;
+        const hLen = Math.hypot(ux, uz);
+        let sx, sy, sz;
+        if (hLen > 1e-4) { sx = uz / hLen; sy = 0; sz = -ux / hLen; }
+        else { sx = 1; sy = 0; sz = 0; }
+        // v = u x s  (guaranteed v.y >= 0 and s x v = u right-handed)
+        const vx = uy * sz - uz * sy;
+        const vy = uz * sx - ux * sz;
+        const vz = ux * sy - uy * sx;
+        const pt = (p, ds, dv) => [p[0] + sx * ds + vx * dv, p[1] + sy * ds + vy * dv, p[2] + sz * ds + vz * dv];
+        const a0 = pt(a, -hw, -hh), a1 = pt(a, hw, -hh), a2 = pt(a, hw, hh), a3 = pt(a, -hw, hh);
+        const b0 = pt(b, -hw, -hh), b1 = pt(b, hw, -hh), b2 = pt(b, hw, hh), b3 = pt(b, -hw, hh);
+        B.poly([a3, b3, b2, a2], col, null, false); // +v top
+        B.poly([a0, a1, b1, b0], col, null, false); // -v bot
+        B.poly([a1, a2, b2, b1], col, null, false); // +s right
+        B.poly([a3, a0, b0, b3], col, null, false); // -s left
+        B.poly([a0, a3, a2, a1], col, null, false); // -u start cap
+        B.poly([b0, b1, b2, b3], col, null, false); // +u end cap
+      }
+
+      // Continuous welded matte-black handrail along an unbroken 3D polyline
+      function addContinuousRail(B, pts, hw = RAIL_HW, hh = RAIL_HH, col = C.matteBlk) {
+        for (let i = 0; i < pts.length - 1; i++) {
+          addMetalBar(B, pts[i], pts[i + 1], hw, hh, col, 0.036);
+        }
+      }
+
+      // Solid thin crisp-white sloped stringer fascia ribbon along any stair flight
+      function addWhiteStringer(B, pBot, pTop, outDir, thick = 0.08, dropBot = 0.62, topPad = 0.02) {
+        const nx = outDir[0], nz = outDir[1];
+        const p0F = [pBot[0], pBot[1] - dropBot, pBot[2]];
+        const p1F = [pTop[0], pTop[1] - dropBot, pTop[2]];
+        const p1T = [pTop[0], pTop[1] + topPad,  pTop[2]];
+        const p0T = [pBot[0], pBot[1] + topPad,  pBot[2]];
+        const shift = (p) => [p[0] - nx * thick, p[1], p[2] - nz * thick];
+        const q0F = shift(p0F), q1F = shift(p1F), q1T = shift(p1T), q0T = shift(p0T);
+        // Check outward normal orientation for front face
+        const e1 = [p1F[0] - p0F[0], p1F[1] - p0F[1], p1F[2] - p0F[2]];
+        const e2 = [p0T[0] - p0F[0], p0T[1] - p0F[1], p0T[2] - p0F[2]];
+        const dot = (e1[1]*e2[2] - e1[2]*e2[1]) * nx + (e1[0]*e2[1] - e1[1]*e2[0]) * nz;
+        if (dot >= 0) {
+          B.poly([p0F, p1F, p1T, p0T], C.crispWhite, null, false);
+          B.poly([q0F, q0T, q1T, q1F], C.crispWhite, null, false);
+        } else {
+          B.poly([p0F, p0T, p1T, p1F], C.crispWhite, null, false);
+          B.poly([q0F, q1F, q1T, q0T], C.crispWhite, null, false);
+        }
+        B.poly([p0T, p1T, q1T, q0T], C.crispWhite, null, false);
+        B.poly([p0F, q0F, q1F, p1F], C.crispWhite, null, false);
+      }
+
+      // Single rhythmic bay of the uploaded grill design:
+      //   1 side-mounted tuning-fork U-loop (2 prongs) + 1 side-mounted straight vertical bar = 3 evenly spaced verticals per tread/bay!
+      function addGrillBay(B, pAt, yBase, yTopAt, s0, s1, outDirAt, withBrackets = true) {
+        const span = s1 - s0;
+        const sStem = s0 + 0.335 * span;
+        const rU    = 0.165 * span;
+        const sL    = sStem - rU;
+        const sR    = sStem + rU;
+        const sBar  = s0 + 0.835 * span;
+        const yBrk  = yBase - BRK_DROP;
+        const yBot  = yBase - (withBrackets ? BRK_DROP + 0.055 : 0.02);
+        const yFork = yBase + FORK_STEM_H;
+
+        const addBracket = (s) => {
+          const [cx, cz] = pAt(s);
+          const [nx, nz] = outDirAt(s);
+          const wx = cx - nx * GRILL_OFF, wz = cz - nz * GRILL_OFF;
+          // Horizontal standoff pin from stringer/slab fascia to bar
+          addMetalBar(B, [wx, yBrk, wz], [cx, yBrk, cz], 0.025, 0.028, C.matteBlk, 0.008);
+          // Crisp rectangular side-mount flange block bolted flush on fascia
+          addMetalBar(B, [wx + nx * 0.015, yBrk - 0.065, wz + nz * 0.015], [wx + nx * 0.015, yBrk + 0.065, wz + nz * 0.015], 0.032, 0.032, C.matteBlk, 0);
+        };
+
+        if (withBrackets) {
+          addBracket(sStem);
+          addBracket(sBar);
+        }
+
+        // 1. Tuning-fork stem + smooth 6-segment semicircular U-bend + twin vertical prongs up to top rail
+        const [sx, sz] = pAt(sStem);
+        addMetalBar(B, [sx, yBot, sz], [sx, yFork + 0.012, sz], BAR_HALF, BAR_HALF, C.matteBlk, 0);
+        const segs = 8;
+        for (let i = 0; i < segs; i++) {
+          const a0 = Math.PI + (Math.PI * i) / segs;
+          const a1 = Math.PI + (Math.PI * (i + 1)) / segs;
+          const [x0, z0] = pAt(sStem + rU * Math.cos(a0));
+          const [x1, z1] = pAt(sStem + rU * Math.cos(a1));
+          const y0 = yFork + rU + rU * Math.sin(a0);
+          const y1 = yFork + rU + rU * Math.sin(a1);
+          addMetalBar(B, [x0, y0, z0], [x1, y1, z1], BAR_HALF, BAR_HALF, C.matteBlk, 0.012);
+        }
+        const [lx, lz] = pAt(sL);
+        const [rx, rz] = pAt(sR);
+        addMetalBar(B, [lx, yFork + rU - 0.01, lz], [lx, yTopAt(sL), lz], BAR_HALF, BAR_HALF, C.matteBlk, 0);
+        addMetalBar(B, [rx, yFork + rU - 0.01, rz], [rx, yTopAt(sR), rz], BAR_HALF, BAR_HALF, C.matteBlk, 0);
+
+        // 2. Companion straight vertical bar rising continuously to top rail
+        const [bx, bz] = pAt(sBar);
+        addMetalBar(B, [bx, yBot, bz], [bx, yTopAt(sBar), bz], BAR_HALF, BAR_HALF, C.matteBlk, 0);
+      }
+
       // ---- UNDER-STAIR DIAGONAL BUILT-IN STORAGE (Image 1: Cashmere-Taupe Flush Sloped Doors + Open Vacuum/Basket Bay + Jute Rug)
       function addGFStair(B, yB, withJuteRug = false) {
         const r = FL_H / 18;
@@ -2289,7 +2407,7 @@
         for (let k = 0; k < 12; k++) {
           const za = zBot - (k + 1) * t, zb = zBot - k * t;
           const yh = (k + 1) * r;
-          B.box(x0, yB + Math.max(0.12, yh - 0.62), za, x1 - 0.04, yB + yh - 0.08, zb, C.stairRiser);
+          B.box(x0, yB + Math.max(0.12, yh - 0.62), za, x1 - 0.07, yB + yh - 0.08, zb, C.stairRiser);
           B.box(x0, yB + yh - 0.08, za - 0.04, x1, yB + yh, zb, C.stairRiser, C.stairTread);
         }
         // North landing + 4 turning treads going East (Top: #844B1A, Front Riser: #DCC4A4)
@@ -2301,32 +2419,57 @@
         }
         B.box(x1 + 4 * (10 / 12), yB + FL_H - 0.48, 12.70, 11.19, yB + FL_H, 16.70, C.stairRiser, C.stairTread);
 
-        // Crisp white sloped stair stringer fascia along X = 4.30..4.375
+        // Crisp white sloped stair stringer fascias (East face of 12 straight treads + South face of 4 turning treads)
         const ySoffit = (z) => z <= zTop ? (yLand - 0.48) : (0.50 + ((zBot - z) / (zBot - zTop)) * (yLand - 0.98));
-        B.poly([
-          [4.375, yB + 0.50, zBot], [4.375, yB + yLand - 0.48, zTop],
-          [4.375, yB + yLand + 0.25, zTop], [4.375, yB + 0.95, zBot]
-        ], C.crispWhite, null, false);
+        addWhiteStringer(B, [x1, yB + r, zBot], [x1, yB + yLand, zTop], [1, 0], 0.055, 0.54, 0.02);
+        addWhiteStringer(B, [x1, yB + yLand, zTop], [x1 + 4 * (10 / 12), yB + FL_H, zTop], [0, 1], 0.07, 0.62, 0.02);
 
-        // Matte-black sloped handrail + vertical black balusters + cascading green pothos plant on railing!
-        B.addEdge([4.31, yB + 3.15, zBot], [4.31, yB + yLand + 3.05, zTop], C.matteBlk);
-        B.addEdge([4.31, yB + yLand + 3.05, 16.62], [x1 + 3.33, yB + FL_H + 3.0, 16.62], C.matteBlk);
-        for (let k = 0; k <= 12; k += 2) {
-          const bz = zBot - k * t;
-          const by0 = k * r + 0.18;
-          const by1 = 3.15 + (k / 12) * (yLand - 0.10);
-          B.box(4.28, yB + by0, bz - 0.03, 4.34, yB + by1, bz + 0.03, C.matteBlk, null, false);
+        // Continuous Matte-Black U-Loop & Straight Bar Staircase Grill (GF Straight -> Corner -> 4 Turning Treads -> 1F Arrival!)
+        const xRail = x1 + GRILL_OFF;
+        const zTurnRail = zTop + GRILL_OFF;
+        const xArrive = x1 + 4 * (10 / 12); // 7.7083
+        const yGFStrRail = (z) => yB + r + ((zBot - z) / (zBot - zTurnRail)) * (yLand - r) + STAIR_RAIL_H;
+        const yGFTurnRail = (x) => yB + yLand + ((x - xRail) / (xArrive - xRail)) * (FL_H - yLand) + STAIR_RAIL_H;
+
+        addContinuousRail(B, [
+          [xRail, yGFStrRail(zBot), zBot],
+          [xRail, yB + yLand + STAIR_RAIL_H, zTurnRail],
+          [xArrive, yB + FL_H + STAIR_RAIL_H, zTurnRail]
+        ]);
+        // Clean bottom starting vertical bar + seamless 90° landing corner vertical bar
+        addMetalBar(B, [xRail, yB + 0.04, zBot], [xRail, yGFStrRail(zBot), zBot], BAR_HALF, BAR_HALF);
+        addMetalBar(B, [x1, yB + 0.14, zBot], [xRail, yB + 0.14, zBot], 0.025, 0.028, C.matteBlk, 0.008);
+        addMetalBar(B, [xRail, yB + yLand - BRK_DROP - 0.05, zTurnRail], [xRail, yB + yLand + STAIR_RAIL_H, zTurnRail], BAR_HALF, BAR_HALF);
+
+        // 12 Straight Treads: alternating fascia-mounted U-loop + straight vertical bar on every step!
+        for (let k = 0; k < 12; k++) {
+          const s0 = k * t, s1 = (k + 1) * t;
+          const yStep = yB + (k + 1) * r;
+          addGrillBay(
+            B,
+            (s) => [xRail, zBot - s],
+            yStep,
+            (s) => yGFStrRail(zBot - s) - RAIL_HH + 0.01,
+            s0, s1,
+            () => [1, 0],
+            true
+          );
         }
-        // Cascading pothos vines draping over mid-upper stair railing (Z: 18.0..19.8, matching Image 1!)
-        B.box(3.85, yB + 6.95, 18.15, 4.48, yB + 7.65, 19.35, C.leafDark, C.leafBright, false);
-        const stairVines = [
-          [4.28, 6.25, 18.25, 4.52, 6.98, 19.20],
-          [4.32, 5.55, 18.45, 4.50, 6.25, 19.05],
-          [4.34, 4.88, 18.65, 4.48, 5.55, 18.98]
-        ];
-        stairVines.forEach((v, idx) => {
-          B.box(v[0], yB + v[1], v[2], v[3], yB + v[4], v[5], idx % 2 ? C.leafBright : C.leafDark, null, false);
-        });
+        // 4 Turning Treads going East along Z = 16.70: continuous U-loop + straight vertical bar up to 1F arrival!
+        const tTurn = 10 / 12;
+        for (let k = 0; k < 4; k++) {
+          const s0 = k * tTurn, s1 = (k + 1) * tTurn;
+          const yStep = yB + yLand + (k + 1) * r;
+          addGrillBay(
+            B,
+            (s) => [x1 + s, zTurnRail],
+            yStep,
+            (s) => yGFTurnRail(x1 + s) - RAIL_HH + 0.01,
+            s0, s1,
+            () => [0, 1],
+            true
+          );
+        }
 
         // ---- Built-in Under-Stair Cabinetry (X: 0.375 .. 4.32, Z: 12.72 .. 26.80)
         // Carcass backing & plinth
@@ -2784,27 +2927,86 @@
           const yh = yL2 + (k + 1) * r;
           B.box(xa, yB + yh - 0.9, 12.70, xb, yB + yh, 16.70, C.stairRiser, C.stairTread);
         }
-        B.box(x1 + 3.33, yB + FL_H - 0.5, 12.70, 11.19, yB + FL_H, 16.70, C.stairRiser, C.stairTread);
+        const xArrive = x1 + 4 * (10 / 12); // 7.7083
+        B.box(xArrive, yB + FL_H - 0.5, 12.70, 11.19, yB + FL_H, 16.70, C.stairRiser, C.stairTread);
+
+        // Crisp white sloped stringer fascias on all 3 flights of 1F -> 2F U-Stair
+        addWhiteStringer(B, [6.875, yB + r, 25.20], [x1, yB + yL1, 25.20], [0, -1], 0.08, 0.62, 0.02);
+        addWhiteStringer(B, [x1, yB + yL1, 25.20], [x1, yB + yL2, 16.70], [1, 0], 0.08, 0.62, 0.02);
+        addWhiteStringer(B, [x1, yB + yL2, 16.70], [xArrive, yB + FL_H, 16.70], [0, 1], 0.08, 0.62, 0.02);
+
+        // Continuous Matte-Black U-Loop & Straight Bar Grill across ALL 3 flights (1F Start -> South Corner -> Straight -> North Corner -> 2F Arrival!)
+        const xRail = x1 + GRILL_OFF;       // 4.435
+        const zStartRail = 25.20 - GRILL_OFF; // 25.14
+        const zTurnRail  = 16.70 + GRILL_OFF; // 16.76
+        const t10 = 10 / 12;
+        const yStartRail = (x) => yB + ((6.875 - x) / (6.875 - xRail)) * yL1 + STAIR_RAIL_H;
+        const yMidRail   = (z) => yB + yL1 + ((zStartRail - z) / (zStartRail - zTurnRail)) * (yL2 - yL1) + STAIR_RAIL_H;
+        const yEndRail   = (x) => yB + yL2 + ((x - xRail) / (xArrive - xRail)) * (FL_H - yL2) + STAIR_RAIL_H;
+
+        addContinuousRail(B, [
+          [6.875,   yB + STAIR_RAIL_H,        zStartRail],
+          [xRail,   yB + yL1 + STAIR_RAIL_H,  zStartRail],
+          [xRail,   yB + yL2 + STAIR_RAIL_H,  zTurnRail],
+          [xArrive, yB + FL_H + STAIR_RAIL_H, zTurnRail]
+        ]);
+        // Clean start vertical bar + seamless corner vertical bars (South corner extends to 1F slab to weld with 1F arc cutout rail!)
+        addMetalBar(B, [6.875, yB + 0.02, zStartRail], [6.875, yB + STAIR_RAIL_H, zStartRail], BAR_HALF, BAR_HALF);
+        addMetalBar(B, [6.875, yB + 0.14, 25.20], [6.875, yB + 0.14, zStartRail], 0.025, 0.028, C.matteBlk, 0.008);
+        addMetalBar(B, [xRail, yB - BRK_DROP, zStartRail], [xRail, yB + yL1 + STAIR_RAIL_H, zStartRail], BAR_HALF, BAR_HALF);
+        addMetalBar(B, [xRail, yB + yL2 - BRK_DROP - 0.05, zTurnRail], [xRail, yB + yL2 + STAIR_RAIL_H, zTurnRail], BAR_HALF, BAR_HALF);
+
+        // Flight 1: 3 Start Treads going West along Z = 25.20
+        for (let k = 0; k < 3; k++) {
+          const s0 = k * t10, s1 = (k + 1) * t10;
+          const yStep = yB + (k + 1) * r;
+          addGrillBay(
+            B,
+            (s) => [6.875 - s, zStartRail],
+            yStep,
+            (s) => yStartRail(6.875 - s) - RAIL_HH + 0.01,
+            s0, s1,
+            () => [0, -1],
+            true
+          );
+        }
+        // Flight 2: 10 Straight Treads going North along X = 4.375
+        for (let k = 0; k < 10; k++) {
+          const s0 = k * t, s1 = (k + 1) * t;
+          const yStep = yB + yL1 + (k + 1) * r;
+          addGrillBay(
+            B,
+            (s) => [xRail, 25.20 - s],
+            yStep,
+            (s) => yMidRail(25.20 - s) - RAIL_HH + 0.01,
+            s0, s1,
+            () => [1, 0],
+            true
+          );
+        }
+        // Flight 3: 4 Turning Treads going East along Z = 16.70 up to 2F arrival
+        for (let k = 0; k < 4; k++) {
+          const s0 = k * t10, s1 = (k + 1) * t10;
+          const yStep = yB + yL2 + (k + 1) * r;
+          addGrillBay(
+            B,
+            (s) => [x1 + s, zTurnRail],
+            yStep,
+            (s) => yEndRail(x1 + s) - RAIL_HH + 0.01,
+            s0, s1,
+            () => [0, 1],
+            true
+          );
+        }
       }
 
-      function addSlabWithArcCutout(B, yB, zMin, zMax, endsHere = false) {
+      function addSlabWithArcCutout(B, yB, zMin, zMax, endsHere = false, hasArrivingBelow = null) {
         B.box(0, yB - 0.45, zMin, 22.50, yB, 12.70, C.slab);
         B.box(11.19, yB - 0.45, 12.70, 22.50, yB, 29.17, C.slab);
         B.box(0, yB - 0.45, 29.17, 22.50, yB, zMax, C.slab);
         if (endsHere) {
           B.box(7.71, yB - 0.45, 12.70, 11.19, yB, 16.70, C.slab);
           B.box(0, yB - 0.45, 25.20, 11.19, yB, 29.17, C.slab);
-          // Kid-safe 4'-0" stair-well guardrails (laminated safety glass + vertical anti-climb bars + teak handrail)
-          B.box(0.375, yB, 25.12, 4.375, yB + 4.0, 25.22, C.clearGlass, null, false);
-          B.box(0.375, yB + 3.88, 25.09, 4.375, yB + 4.02, 25.25, C.extTeak, null, false, false, null, 6.0);
-          for (let gx = 0.55; gx <= 4.25; gx += 0.30) {
-            B.box(gx - 0.025, yB, 25.14, gx + 0.025, yB + 3.88, 25.20, C.matteBlk, null, false);
-          }
-          B.box(4.375, yB, 16.65, 7.71, yB + 4.0, 16.75, C.clearGlass, null, false);
-          B.box(4.375, yB + 3.88, 16.62, 7.71, yB + 4.02, 16.78, C.extTeak, null, false, false, null, 6.0);
-          for (let gx = 4.55; gx <= 7.60; gx += 0.30) {
-            B.box(gx - 0.025, yB, 16.67, gx + 0.025, yB + 3.88, 16.73, C.matteBlk, null, false);
-          }
         }
         const cx = 4.375, cz = 20.95, R = 3.75;
         B.box(cx, yB - 0.45, 16.70, 11.19, yB, cz - R, C.slab, null, false);
@@ -2823,12 +3025,97 @@
           B.poly([[x0, yB, z0], [x1, yB, z1], [11.19, yB, z1], [11.19, yB, z0]], C.slab, null, false);
           B.poly([[x0, yB - 0.45, z0], [11.19, yB - 0.45, z0], [11.19, yB - 0.45, z1], [x1, yB - 0.45, z1]], C.slab, null, false);
           B.poly([[x0, yB - 0.45, z0], [x1, yB - 0.45, z1], [x1, yB, z1], [x0, yB, z0]], C.cutRim, null, false);
-          // Kid-safe 4'-0" curved laminated safety glass + closely-spaced vertical balusters along arc cutout
-          B.poly([[x0, yB, z0], [x1, yB, z1], [x1, yB + 3.92, z1], [x0, yB + 3.92, z0]], C.clearGlass, null, false);
-          B.box(x0 - 0.03, yB, z0 - 0.03, x0 + 0.03, yB + 3.92, z0 + 0.03, C.matteBlk, null, false);
           B.addEdge([x0, yB + 0.02, z0], [x1, yB + 0.02, z1], C.cutRim);
-          B.addEdge([x0, yB + 4.0, z0], [x1, yB + 4.0, z1], C.extTeak);
         }
+
+        // ---- Continuous Matte-Black U-Loop & Straight Bar Stairwell + Curved Cutout Grill (seamlessly joined to stairs!)
+        const yRail = yB + STAIR_RAIL_H;
+        const yBarTop = yRail - RAIL_HH + 0.01;
+        const xCorner = cx + GRILL_OFF; // 4.435
+        const zNorth  = 16.70 + GRILL_OFF; // 16.76
+        const zSouth  = 25.20 - GRILL_OFF; // 25.14
+        const xArrive = cx + 4 * (10 / 12); // 7.7083
+        const Rg      = R - GRILL_OFF; // 3.69 (fascia-mounted inside curved cutout rim)
+        const arrived = hasArrivingBelow !== null ? hasArrivingBelow : (yB > 0.5);
+
+        // Build one continuous unbroken handrail path around the entire floor stairwell opening!
+        const railPts = [
+          [xArrive, yRail, zNorth],
+          [xCorner, yRail, zNorth]
+        ];
+        const arcSegs = 28;
+        for (let i = 0; i <= arcSegs; i++) {
+          const a = -Math.PI / 2 + (Math.PI * i) / arcSegs;
+          railPts.push([cx + Rg * Math.cos(a), yRail, cz + Rg * Math.sin(a)]);
+        }
+        railPts.push([xCorner, yRail, zSouth]);
+        if (endsHere) {
+          railPts.push([0.375, yRail, zSouth]); // 2F South stairwell closure straight into West wall!
+        }
+        addContinuousRail(B, railPts);
+
+        // 1. North Arrival Edge (X: 4.375..7.7083 along Z = 16.76)
+        const tTurn = 10 / 12;
+        if (arrived) {
+          // Vertical bars from the 4 turning treads below continue seamlessly straight up to the level floor top rail!
+          const rBelow = endsHere ? (FL_H / 19) : (FL_H / 18);
+          const yLandBelow = yB - 5 * rBelow;
+          const ySlopeAt = (x) => yLandBelow + ((x - xCorner) / (xArrive - xCorner)) * (yB - yLandBelow) + STAIR_RAIL_H;
+          addMetalBar(B, [xCorner, ySlopeAt(xCorner) + 0.01, zNorth], [xCorner, yBarTop, zNorth], BAR_HALF, BAR_HALF);
+          for (let k = 0; k < 4; k++) {
+            const s0 = k * tTurn;
+            for (const frac of [0.17, 0.50, 0.835]) {
+              const bx = cx + s0 + frac * tTurn;
+              addMetalBar(B, [bx, ySlopeAt(bx) + 0.01, zNorth], [bx, yBarTop, zNorth], BAR_HALF, BAR_HALF);
+            }
+          }
+        } else {
+          // Standalone 1F view (no GF stair below): full fascia-mounted U-loop + straight bar bays along North slab edge
+          addMetalBar(B, [xArrive, yB - BRK_DROP, zNorth], [xArrive, yBarTop, zNorth], BAR_HALF, BAR_HALF);
+          addMetalBar(B, [xCorner, yB - BRK_DROP, zNorth], [xCorner, yBarTop, zNorth], BAR_HALF, BAR_HALF);
+          for (let k = 0; k < 4; k++) {
+            const s0 = k * tTurn, s1 = (k + 1) * tTurn;
+            addGrillBay(B, (s) => [cx + s, zNorth], yB, () => yBarTop, s0, s1, () => [0, 1], true);
+          }
+        }
+        // Short 6" North & South connector verticals closing gap between straight stairwell edge and curved arc
+        const zArcN = cz - Rg, zArcS = cz + Rg;
+        addMetalBar(B, [cx + 0.03, yB - BRK_DROP, (zNorth + zArcN) / 2], [cx + 0.03, yBarTop, (zNorth + zArcN) / 2], BAR_HALF, BAR_HALF);
+        addMetalBar(B, [cx + 0.03, yB - BRK_DROP, (zSouth + zArcS) / 2], [cx + 0.03, yBarTop, (zSouth + zArcS) / 2], BAR_HALF, BAR_HALF);
+
+        // 2. Curved Semicircular Arc Cutout (14 even bays of ~10.1" each — matching stair rhythm & < 3.4" kid-safe pitch!)
+        const arcBays = 14;
+        const arcLen = Math.PI * Rg;
+        const bayLen = arcLen / arcBays;
+        const arcPAt = (s) => {
+          const a = -Math.PI / 2 + s / Rg;
+          return [cx + Rg * Math.cos(a), cz + Rg * Math.sin(a)];
+        };
+        const arcOutDir = (s) => {
+          const a = -Math.PI / 2 + s / Rg;
+          return [-Math.cos(a), -Math.sin(a)];
+        };
+        for (let i = 0; i < arcBays; i++) {
+          addGrillBay(B, arcPAt, yB, () => yBarTop, i * bayLen, (i + 1) * bayLen, arcOutDir, true);
+        }
+
+        // 3. Second Floor South Stairwell Guard (X: 4.375 -> 0.375 along Z = 25.14, 5 matching U-loop + straight bar bays!)
+        if (endsHere) {
+          addMetalBar(B, [xCorner, yB - BRK_DROP, zSouth], [xCorner, yBarTop, zSouth], BAR_HALF, BAR_HALF);
+          const sBays = 5, sSpan = (cx - 0.375) / sBays;
+          for (let i = 0; i < sBays; i++) {
+            addGrillBay(
+              B,
+              (s) => [cx - s, zSouth],
+              yB,
+              () => yBarTop,
+              i * sSpan, (i + 1) * sSpan,
+              () => [0, -1],
+              true
+            );
+          }
+        }
+
         B.labels.push({ p: [cx + 2.5, yB + 1.2, cz], text: "R 3'-9\" CUT-OUT", kind: 'room' });
       }
 
@@ -3227,16 +3514,30 @@
 
       // ---- Build Second Floor (Rev 13: Replicated Rear Bedroom Suite + Dress + Styled Bath!)
       function buildSecondFloor(B, yB, wh, showArrivingStair = false, skipFrontGuard = false) {
-        addSlabWithArcCutout(B, yB, -2.92, 32.85, true);
+        addSlabWithArcCutout(B, yB, -2.92, 32.85, true, (yB > 0.5) || showArrivingStair);
         if (showArrivingStair) {
           const r = FL_H / 19;
           const x1 = 4.375;
           const yL2 = yB - 5 * r;
+          const xArrive = x1 + 4 * (10 / 12);
           B.box(0.375, yL2 - 0.5, 12.70, x1, yL2, 16.70, C.stairRiser, C.stairTread);
           for (let k = 0; k < 4; k++) {
             const xa = x1 + k * (10 / 12), xb = xa + (10 / 12);
             const yh = yL2 + (k + 1) * r;
             B.box(xa, yh - 0.9, 12.70, xb, yh, 16.70, C.stairRiser, C.stairTread);
+          }
+          // Arriving turning flight stringer + matching continuous matte-black U-loop grill meeting 2F top rail
+          const zTurnRail = 16.70 + GRILL_OFF;
+          const yEndRail = (x) => yL2 + ((x - (x1 + GRILL_OFF)) / (xArrive - (x1 + GRILL_OFF))) * (yB - yL2) + STAIR_RAIL_H;
+          addWhiteStringer(B, [x1, yL2, 16.70], [xArrive, yB, 16.70], [0, 1], 0.08, 0.62, 0.02);
+          addContinuousRail(B, [
+            [x1 + GRILL_OFF, yL2 + STAIR_RAIL_H, zTurnRail],
+            [xArrive, yB + STAIR_RAIL_H, zTurnRail]
+          ]);
+          addMetalBar(B, [x1 + GRILL_OFF, yL2 - BRK_DROP - 0.05, zTurnRail], [x1 + GRILL_OFF, yL2 + STAIR_RAIL_H, zTurnRail], BAR_HALF, BAR_HALF);
+          for (let k = 0; k < 4; k++) {
+            const s0 = k * (10 / 12), s1 = (k + 1) * (10 / 12);
+            addGrillBay(B, (s) => [x1 + s, zTurnRail], yL2 + (k + 1) * r, (s) => yEndRail(x1 + s) - RAIL_HH + 0.01, s0, s1, () => [0, 1], true);
           }
         }
         // Full 2nd-floor open front balcony/terrace slab extending over 1st Floor (Z: 32.85..44.71) — shown in BOTH standalone 2F and Full 3D!
@@ -4393,6 +4694,8 @@
         addHoneyRing(5.60, y1 + 7.40, 1.60, 1.86, 41.88, 41.98);
         addHoneyRing(4.78, y2 + 6.00, 2.36, 2.62, 30.03, 30.13);
       }
+
+
 
 
 
