@@ -4101,16 +4101,16 @@
         addGreenStyledFFBath2(B, yB, wh, false);
         // 1st Floor Lobby Reading Nook + Big L-Shaped Bookshelves on Walls Adjoining Front Room!
         addFFReadingNook(B, yB, wh);
-        addKingBed(B, 22.125, 35.28, yB, 'BD-3');
+        addKingBed(B, 22.125, 36.40, yB, 'BD-3');
         // Built-in 3'-0" x 2'-0" study desk inside NE alcove (X: 19.125..22.125, Z: 27.55..29.55)
         B.box(19.125, yB + 2.30, 27.55, 22.125, yB + 2.55, 29.55, C.oakCounter, C.oakTop);
         B.box(19.125, yB, 27.55, 19.25, yB + 2.30, 29.45, C.oakCounter);
         B.box(22.00, yB, 27.55, 22.125, yB + 2.30, 29.45, C.oakCounter);
-        // Tucked study chair facing north into alcove (clear of north bedside table at Z=30.98)
+        // Tucked study chair facing north into alcove (generous 1'-10" clear to north bedside table at Z=31.93)
         B.box(19.95, yB, 28.90, 21.15, yB + 1.55, 30.10, C.pillow);
         B.box(19.95, yB + 1.55, 29.95, 21.15, yB + 2.75, 30.10, C.pillow);
         B.labels.push({ p: [20.625, yB + 3.05, 28.55], text: 'DESK 3\'×2\'', kind: 'tag' });
-        addTV(B, 9.18, 35.85, 10.23, 39.45, yB, wh);
+        addTV(B, 9.18, 34.68, 10.23, 38.12, yB, wh);
 
         B.labels.push(
           { p: [4.5, yB + 0.9, 4.0], text: 'GREY STYLED BATH', kind: 'room' },
@@ -4144,7 +4144,7 @@
         B.addDoorDim([12.18, yB + 0.18, 29.85], [19.125, yB + 0.18, 29.85], "6'-11\" WALL (N)");
         B.addDoorDim([19.125, yB + 2.85, 28.55], [22.125, yB + 2.85, 28.55], "DESK 3'-0\" W");
         B.addDoorDim([19.38, yB + 2.85, 27.55], [19.38, yB + 2.85, 29.55], "2'-0\" D");
-        B.addDoorDim([21.50, yB + 0.18, 27.55], [21.50, yB + 0.18, 30.98], "3'-5\" TO BED TABLE");
+        B.addDoorDim([21.50, yB + 0.18, 27.55], [21.50, yB + 0.18, 31.93], "4'-5\" TO BED TABLE");
         B.addDoorDim([14.40, yB + 0.18, 29.55], [14.40, yB + 0.18, 41.03], "11'-6\" DEPTH");
         B.addDoorDim([5.92, yB + 7.25, 34.40], [8.42, yB + 7.25, 34.40], "D9 2'-6\"×7'-0\"");
         B.addDoorDim([8.15, yB + 0.18, 37.08], [8.15, yB + 0.18, 41.03], "3'-11\" WALL LEFT (E)");
@@ -5349,6 +5349,7 @@
         addHoneyRing(5.60, y1 + 7.40, 1.60, 1.86, 41.88, 41.98);
         addHoneyRing(4.78, y2 + 6.00, 2.36, 2.62, 30.03, 30.13);
       }
+
 
 
 
