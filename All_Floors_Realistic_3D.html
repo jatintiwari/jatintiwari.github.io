@@ -2491,9 +2491,11 @@
             B.poly([[p0[0], y0, p0[1]], [p1[0], y0, p1[1]], [p1[0], y1, p1[1]], [p0[0], y1, p0[1]]], sideCol, null, false);
           }
         };
-        // Step 1 wide curved bullnose apron (y = 0 .. r) + Step 2 inner white cylindrical scroll plinth (y = r .. 2r)
-        addCylStep(vx - 0.04, vz + 0.08, 0.88, yB, yB + r, -Math.PI, Math.PI, 22, C.crispWhite, C.stairTread);
+        // Step 1 wide curved bullnose apron (y = 0 .. r) blended smoothly into Step 1 + Step 2 white cylindrical scroll plinth (y = r .. 2r) bridged flush to stringer!
+        addCylStep(vx - 0.04, vz + 0.04, 0.86, yB, yB + r, -Math.PI, Math.PI, 22, C.crispWhite, C.stairTread);
+        B.box(x1 - 0.20, yB, zBot - 0.833, vx - 0.04, yB + r, vz + 0.04, C.crispWhite, C.stairTread, false);
         addCylStep(vx, vz, 0.48, yB + r, yB + 2 * r, -Math.PI, Math.PI, 22, C.crispWhite, C.crispWhite);
+        B.box(x1 - 0.055, yB + r, zBot - 0.833, vx, yB + 2 * r, vz, C.crispWhite, C.crispWhite, false);
         // Smooth concave white stringer flare sweeping down from under Step 2-3 into the curved bullnose base
         B.poly([
           [x1, yB, zBot + 0.35], [x1, yB + 0.55, zBot - 0.40],
@@ -2569,7 +2571,8 @@
         const aArr = -Math.acos((xArrive - CUT_CX) / CUT_R); // -27.27 deg
         const zArcN = (x) => CUT_CZ - Math.sqrt(Math.max(0, CUT_R * CUT_R - (x - CUT_CX) * (x - CUT_CX)));
 
-        // Double curved bullnose starting step (matching Ref Image 2) + 12 straight treads (exact 10" treads!)
+        // Starting platform step (Z: 27.20..31.17) + Double curved bullnose volute base + 12 straight treads (exact 10" treads!)
+        B.box(x0, yB, zBot, x1, yB + 0.18, 31.17, C.stairRiser, C.stairTread);
         const [vx, vz] = addGFBullnoseBase(B, yB, r, x1, zBot);
         for (let k = 0; k < 12; k++) {
           const za = zBot - (k + 1) * t, zb = zBot - k * t;
@@ -4866,6 +4869,7 @@
         addHoneyRing(5.60, y1 + 7.40, 1.60, 1.86, 41.88, 41.98);
         addHoneyRing(4.78, y2 + 6.00, 2.36, 2.62, 30.03, 30.13);
       }
+
 
 
 
