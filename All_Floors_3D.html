@@ -1585,106 +1585,226 @@
         B.labels.push({ p: [cxMid, yB + 3.15, czMid], text: "6-SEATER DINING (5'-6\"×3'-0\")", kind: 'tag' });
       }
 
+      function addGFLobbyLShapedSofa(B, yB, wh) {
+        // Calibrated Modern 5-Seater L-Shaped Sectional Sofa tucked cleanly into NE Ground Floor Lobby Nook!
+        // East Arm: 8'-6" L (Z: 14.81..23.31) × 2'-9" D (X: 19.28..22.03) — leaves 2'-10" clear to Mandir!
+        // North Return: 6'-6" W (X: 15.53..22.03) × 2'-9" D (Z: 14.81..17.56) — stays inside alcove behind D4!
+        // Calibrated heights: 5.3" walnut legs, 1'-5.5" (44.5cm) seat H, 2'-0" arm H, 2'-8.5" (82.5cm) back H.
+        // 1. Natural Woven Jute Area Rug (6'-11" E-W × 9'-0" N-S, cleanly clear of Dining Rug & Mandir)
+        B.box(15.15, yB + 0.008, 14.80, 22.04, yB + 0.028, 23.85, C.juteBorder, null, false);
+        B.box(15.30, yB + 0.028, 14.95, 21.89, yB + 0.044, 23.70, C.juteRug, null, false);
+
+        const ex0 = 19.28, ex1 = 22.03, ez0 = 14.81, ez1 = 23.31; // East Arm (8'-6" × 2'-9")
+        const nx0 = 15.53, nx1 = 22.03, nz0 = 14.81, nz1 = 17.56; // North Return (6'-6" × 2'-9")
+        const yLeg = yB + 0.44, yBase = yB + 1.00, ySeat = yB + 1.46, yArm = yB + 2.02, yBack = yB + 2.71;
+
+        // 2. Tapered Walnut Legs (supporting both East arm & North return cleanly)
+        const legPts = [
+          [nx0 + 0.16, nz0 + 0.16], [nx0 + 0.16, nz1 - 0.30],
+          [ex0 - 0.05, nz0 + 0.16], [ex0 + 0.16, nz1 + 0.05],
+          [ex1 - 0.30, nz0 + 0.16], [ex0 + 0.16, 20.15], [ex1 - 0.30, 20.15],
+          [ex0 + 0.16, ez1 - 0.30], [ex1 - 0.30, ez1 - 0.30]
+        ];
+        for (const [lx, lz] of legPts) {
+          B.box(lx, yB + 0.044, lz, lx + 0.13, yLeg, lz + 0.13, C.walnutFlrA);
+        }
+
+        // 3. Upholstered Base Plinth (Warm Oatmeal-Linen / Sand-Weave L-Frame)
+        B.box(ex0, yLeg, ez0, ex1, yBase, ez1, C.juteRug);
+        B.box(nx0, yLeg, nz0, ex0, yBase, nz1, C.juteRug);
+
+        // 4. Backrest Structural Shells (0.62 ft thick along East wall & North wall)
+        B.box(ex1 - 0.62, yBase, ez0, ex1, yBack, ez1, C.juteRug);
+        B.box(nx0, yBase, nz0, ex1 - 0.62, yBack, nz0 + 0.62, C.juteRug);
+
+        // 5. Sleek Track Armrests (5" wide, H = 2'-0") at West end of North return & South end of East arm
+        B.box(nx0, yBase, nz0 + 0.62, nx0 + 0.42, yArm, nz1, C.towelCream);
+        B.box(ex0, yBase, ez1 - 0.42, ex1 - 0.62, yArm, ez1, C.towelCream);
+
+        // 6. Plush Seat Cushions (Warm Oatmeal Linen — 1 corner square + 2 North seats + 3 East seats)
+        // Corner seat (X: 19.28..21.41, Z: 15.43..17.56)
+        B.box(ex0 + 0.03, yBase, nz0 + 0.64, ex1 - 0.64, ySeat, nz1 - 0.02, C.towelCream);
+        // 2 North Return seat cushions (X: 15.95..19.28)
+        const nSpan = ex0 - (nx0 + 0.42);
+        for (let i = 0; i < 2; i++) {
+          const sx0 = nx0 + 0.42 + i * (nSpan / 2) + 0.02;
+          const sx1 = nx0 + 0.42 + (i + 1) * (nSpan / 2) - 0.02;
+          B.box(sx0, yBase, nz0 + 0.64, sx1, ySeat, nz1 - 0.02, C.towelCream);
+          // Matching plush back cushion
+          B.box(sx0 + 0.04, ySeat, nz0 + 0.62, sx1 - 0.04, yBack - 0.08, nz0 + 1.06, C.towelCream);
+        }
+        // 3 East Arm seat cushions (Z: 17.56..22.89)
+        const eSpan = (ez1 - 0.42) - nz1;
+        for (let i = 0; i < 3; i++) {
+          const sz0 = nz1 + i * (eSpan / 3) + 0.02;
+          const sz1 = nz1 + (i + 1) * (eSpan / 3) - 0.02;
+          B.box(ex0 + 0.03, yBase, sz0, ex1 - 0.64, ySeat, sz1, C.towelCream);
+          // Matching plush back cushion
+          B.box(ex1 - 1.06, ySeat, sz0 + 0.04, ex1 - 0.62, yBack - 0.08, sz1 - 0.04, C.towelCream);
+        }
+        // Corner back cushions (NE corner)
+        B.box(ex0 + 0.06, ySeat, nz0 + 0.62, ex1 - 1.06, yBack - 0.08, nz0 + 1.06, C.towelCream);
+        B.box(ex1 - 1.06, ySeat, nz0 + 0.66, ex1 - 0.62, yBack - 0.08, nz1 - 0.04, C.towelCream);
+
+        // 7. Accent Throw Pillows (Warm Terracotta, Soft Sage & Deep Espresso)
+        B.box(nx0 + 0.48, ySeat, nz0 + 1.02, nx0 + 1.15, ySeat + 0.86, nz0 + 1.46, C.sofa);
+        B.box(ex1 - 1.56, ySeat, nz0 + 1.06, ex1 - 1.08, ySeat + 0.90, nz0 + 1.72, C.sageCab);
+        B.box(ex1 - 1.46, ySeat, ez1 - 1.18, ex1 - 1.06, ySeat + 0.86, ez1 - 0.50, C.sofa);
+        B.box(ex1 - 1.42, ySeat, 19.65, ex1 - 1.06, ySeat + 0.80, 20.42, C.towelBand);
+
+        // 8. Compact Minimalist Oak & Matte-Black Coffee Table (2'-0" × 2'-10", H = 1'-4") — 3'-5" walkway clear to Dining!
+        const cx0 = 16.05, cx1 = 18.05, cz0 = 19.00, cz1 = 21.85, ch = 1.35;
+        B.box(cx0, yB + ch - 0.09, cz0, cx1, yB + ch, cz1, C.oakCounter, C.oakTop);
+        for (const lx of [cx0 + 0.14, cx1 - 0.24]) {
+          for (const lz of [cz0 + 0.14, cz1 - 0.24]) {
+            B.box(lx, yB + 0.044, lz, lx + 0.10, yB + ch - 0.09, lz + 0.10, C.matteBlk);
+          }
+        }
+        // Subtle lower oak slat shelf + ceramic tray & small tabletop plant
+        B.box(cx0 + 0.18, yB + 0.42, cz0 + 0.18, cx1 - 0.18, yB + 0.48, cz1 - 0.18, C.oakCounter);
+        B.box(16.65, yB + ch, 20.05, 17.45, yB + ch + 0.10, 20.85, C.clayUrn);
+        B.box(16.92, yB + ch + 0.10, 20.32, 17.18, yB + ch + 0.34, 20.58, C.leafDark, C.leafBright, false);
+
+        B.labels.push({ p: [19.4, yB + 3.10, 18.6], text: "L-SHAPED SOFA (8'-6\"×6'-6\")", kind: 'tag' });
+      }
+
       function addFFReadingNook(B, yB, wh) {
-        // Big L-Shaped Floor-to-Ceiling Bookshelves on South Wall adjoining Front Room (9'-6") + East Wall (8'-0")
-        const shH = Math.min(wh - 0.25, 8.50);
-        const bookCols = [C.sageCab, C.terraBrick, C.cashmere, C.headbrd, C.oakCounter, C.towelCream, C.clayUrn];
+        // Slim Architectural Flush Feature Wall + Open Bookshelf hiding the 1F Front Bedroom 3'×2' desk cutout (Z = 27.17)
+        // + 6'-0" Reading Sofa tucked North next to 1F Rear Bedroom wall (Z = 14.58)
+        const shH = Math.min(wh - 0.25, 8.40);
+        const bookPalette = [
+          [0.92, 0.89, 0.82, 1], // linen cream
+          [0.54, 0.60, 0.50, 1], // dusty sage
+          [0.72, 0.44, 0.34, 1], // muted terracotta
+          [0.24, 0.30, 0.38, 1], // slate navy
+          [0.82, 0.74, 0.62, 1], // warm sand
+          [0.34, 0.38, 0.30, 1], // deep olive
+          [0.36, 0.26, 0.20, 1], // espresso
+          [0.20, 0.21, 0.22, 1], // charcoal
+          [0.88, 0.82, 0.71, 1], // parchment
+          [0.62, 0.52, 0.44, 1], // warm taupe
+        ];
+        // Deterministic pseudo-random helper for varied realistic book placement
+        let _seed = 8422;
+        const rand = () => { _seed = (_seed * 1664525 + 1013904223) >>> 0; return _seed / 4294967296; };
 
-        // 1. South Wall Bookshelf adjoining Front Room: X = 12.60..22.125 (9'-6" W), Z = 28.00..29.17 (1'-2" D), H = 8'-6"
-        const sx0 = 12.60, sx1 = 22.125, sz0 = 28.00, sz1 = 29.17;
+        // 1A. Flush Slatted Oak Panel disguising the 3'×2' Desk Alcove bump-out (X: 18.75..22.125, Z: 27.17)
+        const pX0 = 18.75, pX1 = 22.125, zFlush = 27.17;
         if (shH > 0.5) {
-          B.box(sx0, yB, sz0, sx1, yB + Math.min(shH, 2.25), sz1, C.oakCounter, C.oakTop);
-          B.box(sx0, yB, sz1 - 0.08, sx1, yB + shH, sz1, C.oakInterior, null, false);
-          for (const vx of [sx0, sx0 + 2.38, sx0 + 4.76, sx0 + 7.14, sx1 - 0.10]) {
-            B.box(vx, yB, sz0, Math.min(sx1, vx + 0.10), yB + shH, sz1, C.oakCounter);
+          B.box(pX0, yB, zFlush - 0.04, pX1, yB + Math.min(wh - 0.05, 8.45), zFlush, C.oakInterior, null, false);
+          for (let fx = pX0 + 0.06; fx < pX1 - 0.06; fx += 0.19) {
+            B.box(fx, yB, zFlush - 0.085, fx + 0.095, yB + Math.min(wh - 0.05, 8.45), zFlush - 0.04, C.oakCounter, null, false);
           }
-          for (const sy of [2.25, 3.45, 4.65, 5.85, 7.05, 8.38]) {
-            if (sy < shH + 0.05) {
-              B.box(sx0, yB + sy, sz0, sx1, yB + Math.min(shH, sy + 0.10), sz1, C.oakCounter, C.oakTop);
-              if (sy > 2.3 && sy < shH - 0.2) {
-                B.glowBox(sx0 + 0.15, yB + sy - 0.04, sz1 - 0.22, sx1 - 0.15, yB + sy, sz1 - 0.10, C.ledWarm);
-              }
-              if (sy < 7.5 && sy + 1.0 < shH) {
-                for (let bi = 0; bi < 4; bi++) {
-                  const bx0 = sx0 + bi * 2.38 + 0.18;
-                  const bx1 = Math.min(sx1 - 0.18, bx0 + 2.05);
-                  let cur = bx0, k = Math.floor(sy * 3 + bi);
-                  while (cur < bx1 - 0.35) {
-                    const bw = 0.28 + (k % 3) * 0.12;
-                    const bh = 0.72 + (k % 4) * 0.08;
-                    B.box(cur, yB + sy + 0.10, sz0 + 0.15, Math.min(bx1, cur + bw), yB + sy + 0.10 + bh, sz1 - 0.12, bookCols[k % bookCols.length], null, false);
-                    cur += bw + 0.06; k++;
+          // Subtle floating slim oak art ledge on the disguised alcove wall (breaks up the plane elegantly)
+          if (shH > 4.2) {
+            B.box(pX0 + 0.45, yB + 4.10, zFlush - 0.34, pX1 - 0.45, yB + 4.16, zFlush - 0.04, C.oakCounter, C.oakTop);
+            // Framed minimal print leaning on ledge
+            B.box(pX0 + 1.05, yB + 4.16, zFlush - 0.16, pX0 + 2.15, yB + 5.56, zFlush - 0.10, C.oakCounter);
+            B.box(pX0 + 1.13, yB + 4.24, zFlush - 0.17, pX0 + 2.07, yB + 5.48, zFlush - 0.16, C.towelCream, null, false);
+            B.box(pX0 + 1.38, yB + 4.58, zFlush - 0.18, pX0 + 1.82, yB + 5.14, zFlush - 0.17, C.terraBrick, null, false);
+          }
+        }
+
+        // 1B. Slim Airy Open Bookshelf flush with desk alcove front plane (X: 12.60..18.75, Z: 27.17..28.12 — 0" protrusion past alcove!)
+        const sx0 = 12.60, sx1 = 18.75, sz0 = zFlush, sz1 = zFlush + 0.95; // 11.4" slim depth!
+        if (shH > 0.5) {
+          // Subtle recessed shadow-backing panel at Z=sz1 closing off the void behind shelves cleanly
+          B.box(sx0, yB, sz1, sx1, yB + Math.min(wh - 0.05, 8.45), 29.17, C.warmPlaster, null, false);
+          B.box(sx0, yB, sz1 - 0.04, sx1, yB + shH, sz1, C.oakInterior, null, false);
+          // Slim matte-black tubular frame uprights (4 posts = 3 airy bays of 2'-0")
+          const uprights = [sx0, sx0 + 2.04, sx0 + 4.08, sx1 - 0.045];
+          for (const ux of uprights) {
+            B.box(ux, yB, sz0, ux + 0.045, yB + shH, sz0 + 0.045, C.matteBlk, null, false);
+            B.box(ux, yB, sz1 - 0.06, ux + 0.045, yB + shH, sz1 - 0.015, C.matteBlk, null, false);
+          }
+          // Thin warm oak floating shelves (0.75" thick — NOT bulky!)
+          const shelfYs = [0.40, 1.48, 2.58, 3.68, 4.78, 5.88, 6.98, 8.12];
+          shelfYs.forEach((sy, sIdx) => {
+            if (sy >= shH - 0.05) return;
+            B.box(sx0 + 0.01, yB + sy, sz0 + 0.02, sx1 - 0.01, yB + sy + 0.062, sz1 - 0.04, C.oakCounter, C.oakTop);
+            // Soft warm micro-LED strip under upper shelves
+            if (sIdx >= 2 && sIdx <= 6 && sy + 0.9 < shH) {
+              B.glowBox(sx0 + 0.14, yB + sy - 0.022, sz1 - 0.22, sx1 - 0.14, yB + sy, sz1 - 0.15, C.ledWarm);
+            }
+            // Populate bays with realistic varied books, horizontal stacks, ceramic vases & trailing plant
+            if (sIdx >= 1 && sIdx <= 6 && sy + 0.95 < shH) {
+              for (let bi = 0; bi < 3; bi++) {
+                const bx0 = uprights[bi] + 0.09;
+                const bx1 = uprights[bi + 1] - 0.07;
+                // Deliberate negative space so shelf feels airy & curated, not stuffed!
+                const style = (sIdx * 3 + bi) % 5;
+                if (style === 2) {
+                  // Curated focal bay: ceramic vase + small horizontal book stack
+                  const stX = bx0 + 0.16;
+                  for (let h = 0; h < 3; h++) {
+                    const col = bookPalette[Math.floor(rand() * bookPalette.length)];
+                    const bw = 0.62 - h * 0.04, bh = 0.08 + rand() * 0.03, bd = 0.56;
+                    B.box(stX + h * 0.02, yB + sy + 0.062 + h * 0.095, sz0 + 0.14, stX + h * 0.02 + bw, yB + sy + 0.062 + h * 0.095 + bh, sz0 + 0.14 + bd, col, null, false);
+                  }
+                  // Minimal ceramic vessel on right side
+                  const vx = bx1 - 0.55;
+                  B.box(vx, yB + sy + 0.062, sz0 + 0.22, vx + 0.36, yB + sy + 0.42, sz0 + 0.58, C.tileCream, null, false);
+                  B.box(vx + 0.08, yB + sy + 0.42, sz0 + 0.30, vx + 0.28, yB + sy + 0.60, sz0 + 0.50, C.tileCream, null, false);
+                  if (sIdx % 2 === 1) {
+                    B.box(vx + 0.03, yB + sy + 0.58, sz0 + 0.25, vx + 0.33, yB + sy + 0.88, sz0 + 0.55, C.leafDark, C.leafBright, false);
+                  }
+                } else {
+                  // Realistic vertical book cluster with varied height, thickness & subtle depth stagger
+                  let cur = bx0 + (style === 4 ? 0.35 : 0.04);
+                  const endX = bx1 - (style === 3 ? 0.45 : 0.08);
+                  while (cur < endX - 0.10) {
+                    const bThick = 0.065 + rand() * 0.095;
+                    if (cur + bThick > endX) break;
+                    const bHeight = 0.58 + rand() * 0.34;
+                    const bDepth = 0.48 + rand() * 0.18;
+                    const zStag = sz0 + 0.08 + rand() * 0.09;
+                    const col = bookPalette[Math.floor(rand() * bookPalette.length)];
+                    B.box(cur, yB + sy + 0.062, zStag, cur + bThick - 0.008, yB + sy + 0.062 + bHeight, zStag + bDepth, col, null, false);
+                    cur += bThick + (rand() < 0.08 ? 0.08 : 0.006);
+                  }
+                  // Subtle matte-black L-bookend on right end if open space remains
+                  if (endX < bx1 - 0.22) {
+                    B.box(cur + 0.01, yB + sy + 0.062, sz0 + 0.20, cur + 0.03, yB + sy + 0.50, sz0 + 0.50, C.matteBlk, null, false);
                   }
                 }
               }
             }
-          }
+          });
         }
 
-        // 2. East Wall Bookshelf wrapping L-Corner: Z = 20.00..28.00 (8'-0" W), X = 20.955..22.125 (1'-2" D), H = 8'-6"
-        const ex0 = 20.955, ex1 = 22.125, ez0 = 20.00, ez1 = 28.00;
-        if (shH > 0.5) {
-          B.box(ex0, yB, ez0, ex1, yB + Math.min(shH, 2.25), ez1, C.oakCounter, C.oakTop);
-          B.box(ex1 - 0.08, yB, ez0, ex1, yB + shH, ez1, C.oakInterior, null, false);
-          for (const vz of [ez0, ez0 + 2.66, ez0 + 5.32, ez1 - 0.10]) {
-            B.box(ex0, yB, vz, ex1, yB + shH, Math.min(ez1, vz + 0.10), C.oakCounter);
-          }
-          for (const sy of [2.25, 3.45, 4.65, 5.85, 7.05, 8.38]) {
-            if (sy < shH + 0.05) {
-              B.box(ex0, yB + sy, ez0, ex1, yB + Math.min(shH, sy + 0.10), ez1, C.oakCounter, C.oakTop);
-              if (sy > 2.3 && sy < shH - 0.2) {
-                B.glowBox(ex1 - 0.22, yB + sy - 0.04, ez0 + 0.15, ex1 - 0.10, yB + sy, ez1 - 0.15, C.ledWarm);
-              }
-              if (sy < 7.5 && sy + 1.0 < shH) {
-                for (let bi = 0; bi < 3; bi++) {
-                  const bz0 = ez0 + bi * 2.66 + 0.18;
-                  const bz1 = Math.min(ez1 - 0.18, bz0 + 2.32);
-                  let cur = bz0, k = Math.floor(sy * 5 + bi + 2);
-                  while (cur < bz1 - 0.35) {
-                    const bw = 0.30 + (k % 3) * 0.12;
-                    const bh = 0.72 + (k % 4) * 0.08;
-                    B.box(ex0 + 0.15, yB + sy + 0.10, cur, ex1 - 0.12, yB + sy + 0.10 + bh, Math.min(bz1, cur + bw), bookCols[k % bookCols.length], null, false);
-                    cur += bw + 0.06; k++;
-                  }
-                }
-              }
-            }
-          }
-        }
+        // 2. Woven Jute Reading Nook Rug near 1F Rear Bedroom wall (6'-2" x 6'-10", X: 14.20..20.40, Z: 15.10..21.90)
+        B.box(14.20, yB + 0.008, 15.10, 20.40, yB + 0.032, 21.90, C.juteBorder, null, false);
+        B.box(14.38, yB + 0.032, 15.28, 20.22, yB + 0.052, 21.72, C.juteRug, null, false);
 
-        // 3. Woven Jute Reading Nook Rug (6'-2" x 6'-10", X: 14.20..20.40, Z: 20.60..27.40)
-        B.box(14.20, yB + 0.008, 20.60, 20.40, yB + 0.032, 27.40, C.juteBorder, null, false);
-        B.box(14.38, yB + 0.032, 20.78, 20.22, yB + 0.052, 27.22, C.juteRug, null, false);
-
-        // 4. Plush Cream Lounge Armchair (2'-6" x 2'-6" x 2'-10") + Ottoman (1'-4" x 1'-9") + Side Table + Pouf + Arched Floor Lamp
-        B.box(17.75, yB + 0.34, 23.85, 20.25, yB + 1.38, 26.35, C.towelCream);
-        B.box(17.75, yB + 1.38, 25.82, 20.25, yB + 2.83, 26.35, C.towelCream);
-        B.box(19.82, yB + 1.38, 23.85, 20.25, yB + 2.08, 25.82, C.towelCream);
-        B.box(17.75, yB + 1.38, 23.85, 18.18, yB + 2.08, 25.82, C.towelCream);
-        for (const lx of [17.88, 20.00]) {
-          for (const lz of [23.98, 26.10]) B.box(lx, yB + 0.052, lz, lx + 0.11, yB + 0.34, lz + 0.11, C.oakCounter);
+        // 3. Plush Cream Reading Sofa (6'-0" W × 2'-9" D, tucked along 1F Rear Bedroom wall Z: 14.80..17.55, facing South toward Bookshelf!)
+        B.box(14.50, yB + 0.34, 14.80, 20.50, yB + 1.38, 17.55, C.towelCream);
+        B.box(14.50, yB + 1.38, 14.80, 20.50, yB + 2.85, 15.38, C.towelCream);
+        B.box(14.50, yB + 1.38, 15.38, 14.95, yB + 2.12, 17.55, C.towelCream);
+        B.box(20.05, yB + 1.38, 15.38, 20.50, yB + 2.12, 17.55, C.towelCream);
+        for (const lx of [14.65, 20.20]) {
+          for (const lz of [14.95, 17.28]) B.box(lx, yB + 0.052, lz, lx + 0.12, yB + 0.34, lz + 0.12, C.oakCounter);
         }
-        B.box(18.35, yB + 1.38, 25.35, 19.60, yB + 2.22, 25.82, C.terraBrick);
-        // Ottoman (1'-4" x 1'-9")
-        B.box(16.00, yB + 0.30, 23.00, 17.35, yB + 1.25, 24.75, C.towelCream);
-        for (const lx of [16.10, 17.15]) {
-          for (const lz of [23.10, 24.55]) B.box(lx, yB + 0.052, lz, lx + 0.10, yB + 0.30, lz + 0.10, C.oakCounter);
+        // Accent throw pillows on sofa
+        B.box(15.20, yB + 1.38, 15.38, 16.45, yB + 2.22, 15.88, C.terraBrick);
+        B.box(18.55, yB + 1.38, 15.38, 19.80, yB + 2.22, 15.88, C.sageCab);
+        // Ottoman (1'-6" x 2'-0") + Oak Side Table + Woven Rattan Pouf + Arched Floor Lamp
+        B.box(16.60, yB + 0.30, 18.60, 18.40, yB + 1.25, 20.20, C.towelCream);
+        for (const lx of [16.70, 18.20]) {
+          for (const lz of [18.70, 20.00]) B.box(lx, yB + 0.052, lz, lx + 0.10, yB + 0.30, lz + 0.10, C.oakCounter);
         }
-        // Oak Side Table + Book + Woven Rattan Pouf + Arched Matte-Black & Brass Floor Reading Lamp
-        B.box(18.60, yB + 1.82, 21.40, 20.25, yB + 1.94, 23.05, C.oakCounter, C.oakTop);
-        B.box(19.34, yB + 0.052, 22.14, 19.51, yB + 1.82, 22.31, C.matteBlk);
-        B.box(19.00, yB + 1.94, 21.85, 19.70, yB + 2.08, 22.45, C.sageCab);
-        B.box(15.00, yB + 0.052, 25.80, 16.65, yB + 1.25, 27.45, C.rattan);
+        B.box(20.65, yB + 1.82, 15.30, 21.95, yB + 1.94, 16.95, C.oakCounter, C.oakTop);
+        B.box(21.22, yB + 0.052, 16.04, 21.39, yB + 1.82, 16.21, C.matteBlk);
+        B.box(20.95, yB + 1.94, 15.75, 21.65, yB + 2.08, 16.35, C.sageCab);
+        B.box(14.55, yB + 0.052, 18.90, 16.15, yB + 1.25, 20.50, C.rattan);
         if (wh >= 6.0) {
-          B.box(19.85, yB + 0.052, 26.60, 20.45, yB + 0.16, 27.20, C.matteBlk);
-          B.box(20.11, yB + 0.16, 26.86, 20.19, yB + 5.65, 26.94, C.matteBlk);
-          B.box(19.35, yB + 5.55, 25.85, 20.19, yB + 5.65, 26.94, C.brass);
-          B.glowBox(19.10, yB + 5.10, 25.55, 19.85, yB + 5.55, 26.30, C.ledWarm);
+          B.box(20.85, yB + 0.052, 17.30, 21.45, yB + 0.16, 17.90, C.matteBlk);
+          B.box(21.11, yB + 0.16, 17.56, 21.19, yB + 5.65, 17.64, C.matteBlk);
+          B.box(20.15, yB + 5.55, 16.85, 21.19, yB + 5.65, 17.64, C.brass);
+          B.glowBox(19.85, yB + 5.10, 16.55, 20.60, yB + 5.55, 17.30, C.ledWarm);
         }
         B.labels.push(
-          { p: [17.35, yB + 4.80, 28.40], text: "BIG BOOKSHELF (9'-6\"×8'-6\")", kind: 'tag' },
-          { p: [21.30, yB + 4.80, 24.00], text: "EAST BOOKSHELF (8'-0\"×8'-6\")", kind: 'tag' },
-          { p: [18.00, yB + 3.40, 24.50], text: "READING NOOK", kind: 'tag' }
+          { p: [15.68, yB + 4.80, 27.60], text: "SLIM OPEN BOOKSHELF (FLUSH · HIDES DESK)", kind: 'tag' },
+          { p: [17.50, yB + 3.40, 16.20], text: "SOFA (6'-0\"×2'-9\") · READING NOOK", kind: 'tag' }
         );
       }
 
@@ -2016,18 +2136,20 @@
         B.box(0.375, yB, 0.76, 4.16, yB + Math.min(wh, 3.2), 0.81, C.warmPlaster, null, false);
         B.box(6.66, yB, 0.76, 10.44, yB + Math.min(wh, 3.2), 0.81, C.warmPlaster, null, false);
 
-        // Calibrated Standard Real-World Double-Door Refrigerator: 2'-3" W (68.5cm) × 2'-2" D (66cm) × 5'-9" H (175cm)
-        const zFr1 = 12.28, zFr0 = 12.28 - 2.25; // zFr0 = 10.03 (2'-3" wide along Z)
-        const xFr1 = 10.39, xFr0 = 10.39 - 2.17; // xFr0 = 8.22  (2'-2" counter-depth from East wall)
+        // Side-by-Side Double-Door Refrigerator: 3'-0" W (91cm) × 2'-4" D (71cm) × 5'-10.5" H (179cm), moved 1'-6" inside from doorway
+        const zFr1 = 10.78, zFr0 = zFr1 - 3.00; // Z: 7.78..10.78 (1'-6" inside from 12.28 entrance wall)
+        const xFr1 = 10.39, xFr0 = xFr1 - 2.33; // xFr0 = 8.06 (2'-4" real-world side-by-side depth)
 
-        // Cream subway tile backsplash (Y: 3.12 .. 5.08) on West wall & East counter wall up to Fridge (Z = zFr0)
+        // Cream subway tile backsplash (Y: 3.12 .. 5.08) on West wall & East counter walls flanking Fridge
         const bsTop = Math.min(wh, 5.08);
         if (bsTop > 3.14) {
           B.box(0.42, yB + 3.12, 0.80, 0.455, yB + bsTop, 12.28, C.subwayTile, null, false);
           B.box(10.355, yB + 3.12, 0.80, 10.39, yB + bsTop, zFr0, C.subwayTile, null, false);
+          B.box(10.355, yB + 3.12, zFr1, 10.39, yB + bsTop, 12.28, C.subwayTile, null, false);
           for (let ty = 3.48; ty < bsTop - 0.05; ty += 0.32) {
             B.addEdge([0.458, yB + ty, 0.80], [0.458, yB + ty, 12.28], [0.80, 0.75, 0.68, 0.55]);
             B.addEdge([10.352, yB + ty, 0.80], [10.352, yB + ty, zFr0], [0.80, 0.75, 0.68, 0.55]);
+            B.addEdge([10.352, yB + ty, zFr1], [10.352, yB + ty, 12.28], [0.80, 0.75, 0.68, 0.55]);
           }
         }
 
@@ -2076,18 +2198,23 @@
         B.box(1.86, yB + 3.24, 11.04, 1.97, yB + 3.31, 11.12, C.brass, null, false);
         B.labels.push({ p: [1.45, yB + 3.70, 8.05], text: 'STOVE + 60cm OVEN', kind: 'san' });
 
-        // 4. EAST SAGE SHAKER BASE CABINETS (Z: 0.80 .. zFr0 = 9.54, leaving exact 2'-8.9" for Fridge!)
+        // 4. EAST SAGE SHAKER BASE CABINETS (Z: 0.80..zFr0 AND 1'-6" end bay Z: zFr1..12.28 beside doorway!)
         B.box(8.58, yB + 0.042, 0.80, 10.39, yB + 0.32, zFr0, C.sagePlinth, null, false);
         B.box(8.44, yB + 0.32, 0.80, 10.39, yB + 2.70, zFr0, C.sageCab);
-        addShakerDoorsZ(B, 8.44, -1, 0.84, zFr0 - 0.04, yB + 0.36, yB + 2.66, 5, true);
+        addShakerDoorsZ(B, 8.44, -1, 0.84, zFr0 - 0.04, yB + 0.36, yB + 2.66, 4, true);
+        B.box(8.58, yB + 0.042, zFr1, 10.39, yB + 0.32, 12.28, C.sagePlinth, null, false);
+        B.box(8.44, yB + 0.32, zFr1, 10.39, yB + 2.70, 12.28, C.sageCab);
+        addShakerDoorsZ(B, 8.44, -1, zFr1 + 0.04, 12.24, yB + 0.36, yB + 2.66, 1, true);
 
-        // Speckled Terrazzo East Countertop (34" = 2'-10" height, cut around undermount sink WB-6 at Z: 1.48..3.38)
+        // Speckled Terrazzo East Countertop (34" = 2'-10" height, cut around undermount sink WB-6 at Z: 1.48..3.38) + end bay
         B.box(8.38, yB + 2.70, 0.78, 10.39, yB + 2.83, 1.48, C.terrazzoRim, C.terrazzoTop);
         B.box(8.38, yB + 2.70, 3.38, 10.39, yB + 2.83, zFr0, C.terrazzoRim, C.terrazzoTop);
         B.box(8.38, yB + 2.70, 1.48, 8.72, yB + 2.83, 3.38, C.terrazzoRim, C.terrazzoTop);
         B.box(10.12, yB + 2.70, 1.48, 10.39, yB + 2.83, 3.38, C.terrazzoRim, C.terrazzoTop);
+        B.box(8.38, yB + 2.70, zFr1, 10.39, yB + 2.83, 12.30, C.terrazzoRim, C.terrazzoTop);
         if (wh >= 3.2) {
           B.box(10.32, yB + 2.83, 0.78, 10.39, yB + 3.12, zFr0, C.terrazzoRim, C.terrazzoTop);
+          B.box(10.32, yB + 2.83, zFr1, 10.39, yB + 3.12, 12.30, C.terrazzoRim, C.terrazzoTop);
         }
         // Stainless undermount sink bowl WB-6 + Sleek Arched Brass Gooseneck Faucet (0.7" pipe)
         B.box(8.72, yB + 2.10, 1.48, 10.12, yB + 2.71, 3.38, C.steel);
@@ -2096,36 +2223,38 @@
         B.box(9.62, yB + 3.46, 2.41, 9.68, yB + 3.68, 2.47, C.brass);
         B.labels.push({ p: [9.40, yB + 3.35, 2.42], text: 'WB-6 · BRASS FAUCET', kind: 'san' });
 
-        // East Countertop Appliances (Calibrated Coffee Maker + Plant + Standard 28L 50×37×29cm Microwave)
-        B.box(9.58, yB + 2.83, 4.18, 10.26, yB + 3.66, 4.86, C.matteBlk);
-        B.box(9.64, yB + 2.90, 4.25, 9.96, yB + 3.28, 4.66, C.steel);
-        B.box(9.72, yB + 2.83, 5.68, 10.16, yB + 3.34, 6.12, C.tileCream);
-        B.box(9.60, yB + 3.30, 5.56, 10.24, yB + 3.86, 6.24, C.leafDark, C.leafBright, false);
-        B.box(8.98, yB + 2.83, 5.68, 9.48, yB + 2.91, 6.18, C.tileCream);
-        B.box(9.10, yB + 2.91, 5.80, 9.36, yB + 3.03, 6.06, C.leafBright, null, false);
-        // Standard 28L Countertop Microwave: 1'-7.5" W × 1'-2.5" D × 11.5" H (50 × 37 × 29 cm)
-        B.box(9.07, yB + 2.83, 7.32, 10.28, yB + 3.79, 8.95, C.steel);
-        B.box(9.04, yB + 2.93, 7.43, 9.08, yB + 3.68, 8.58, C.matteBlk);
+        // East Countertop Appliances (Coffee Maker + Herb Plants + Microwave shifted clear of Fridge at Z=7.78)
+        B.box(9.58, yB + 2.83, 3.70, 10.26, yB + 3.66, 4.38, C.matteBlk);
+        B.box(9.64, yB + 2.90, 3.77, 9.96, yB + 3.28, 4.18, C.steel);
+        B.box(9.72, yB + 2.83, 4.90, 10.16, yB + 3.34, 5.34, C.tileCream);
+        B.box(9.60, yB + 3.30, 4.78, 10.24, yB + 3.86, 5.46, C.leafDark, C.leafBright, false);
+        B.box(8.98, yB + 2.83, 4.90, 9.48, yB + 2.91, 5.40, C.tileCream);
+        B.box(9.10, yB + 2.91, 5.02, 9.36, yB + 3.03, 5.28, C.leafBright, null, false);
+        // Standard 28L Countertop Microwave: 1'-7.5" W × 1'-2.5" D × 11.5" H (50 × 37 × 29 cm), Z: 5.80..7.43
+        B.box(9.07, yB + 2.83, 5.80, 10.28, yB + 3.79, 7.43, C.steel);
+        B.box(9.04, yB + 2.93, 5.91, 9.08, yB + 3.68, 7.06, C.matteBlk);
 
-        // CALIBRATED REAL-WORLD DOUBLE-DOOR REFRIGERATOR: 2'-3" W × 2'-2" D × 5'-9" H (68.5 × 66 × 175 cm)
-        const frH = Math.min(5.75, Math.max(3.2, wh - 0.12));
+        // REAL-WORLD SIDE-BY-SIDE DOUBLE-DOOR REFRIGERATOR: 3'-0" W × 2'-4" D × 5'-10.5" H (91 × 71 × 179 cm)
+        const frH = Math.min(5.875, Math.max(3.2, wh - 0.12));
         const zFrMid = (zFr0 + zFr1) / 2;
-        const yFrSplit = Math.min(frH - 0.5, 3.98);
-        // Main stainless chassis (X: xFr0+0.10 .. 10.39, Z: zFr0 .. zFr1, Y: 0.04 .. frH)
-        B.box(xFr0 + 0.10, yB + 0.04, zFr0, 10.39, yB + frH, zFr1, C.steel);
-        // Subtle dark feet / base plinth
-        B.box(xFr0 + 0.14, yB, zFr0 + 0.06, 10.34, yB + 0.05, zFr1 - 0.06, C.matteBlk, null, false);
-        // Lower fresh-food door + upper freezer door (projecting to exact 2'-2" depth xFr0 = 8.22)
-        B.box(xFr0, yB + 0.08, zFr0 + 0.025, xFr0 + 0.10, yB + yFrSplit - 0.02, zFr1 - 0.025, C.steel);
-        B.box(xFr0, yB + yFrSplit + 0.02, zFr0 + 0.025, xFr0 + 0.10, yB + frH - 0.02, zFr1 - 0.025, C.steel);
-        // Crisp horizontal door gasket reveal
-        B.box(xFr0 + 0.02, yB + yFrSplit - 0.02, zFr0 + 0.025, xFr0 + 0.11, yB + yFrSplit + 0.02, zFr1 - 0.025, C.matteBlk, null, false);
+        // Main stainless chassis (X: xFr0+0.12 .. 10.39, Z: zFr0 .. zFr1, Y: 0.04 .. frH)
+        B.box(xFr0 + 0.12, yB + 0.04, zFr0, 10.39, yB + frH, zFr1, C.steel);
+        // Subtle dark base plinth
+        B.box(xFr0 + 0.16, yB, zFr0 + 0.06, 10.34, yB + 0.05, zFr1 - 0.06, C.matteBlk, null, false);
+        // Side-by-side double doors (North = freezer, South = fresh food) projecting to exact 2'-4" depth (xFr0 = 8.06)
+        B.box(xFr0, yB + 0.08, zFr0 + 0.025, xFr0 + 0.12, yB + frH - 0.02, zFrMid - 0.02, C.steel);
+        B.box(xFr0, yB + 0.08, zFrMid + 0.02, xFr0 + 0.12, yB + frH - 0.02, zFr1 - 0.025, C.steel);
+        // Crisp matte-black vertical center gasket reveal
+        B.box(xFr0 + 0.02, yB + 0.08, zFrMid - 0.02, xFr0 + 0.13, yB + frH - 0.02, zFrMid + 0.02, C.matteBlk, null, false);
         if (frH >= 4.5) {
-          // Sleek slim vertical bar handles (North edge, opening right-to-left into kitchen)
-          B.box(xFr0 - 0.05, yB + 2.85, zFr0 + 0.12, xFr0, yB + 3.82, zFr0 + 0.17, C.matteBlk);
-          B.box(xFr0 - 0.05, yB + 4.14, zFr0 + 0.12, xFr0, yB + 4.92, zFr0 + 0.17, C.matteBlk);
+          // Recessed matte-black water & ice dispenser on North (freezer) door
+          B.box(xFr0 - 0.015, yB + 3.15, zFr0 + 0.42, xFr0 + 0.02, yB + 4.10, zFr0 + 1.00, C.matteBlk);
+          // Paired slim vertical matte-black bar handles flanking center split
+          const hTop = Math.min(frH - 0.65, 4.85);
+          B.box(xFr0 - 0.055, yB + 2.15, zFrMid - 0.17, xFr0, yB + hTop, zFrMid - 0.11, C.matteBlk);
+          B.box(xFr0 - 0.055, yB + 2.15, zFrMid + 0.11, xFr0, yB + hTop, zFrMid + 0.17, C.matteBlk);
         }
-        B.labels.push({ p: [9.30, yB + frH + 0.25, zFrMid], text: 'FRIDGE · 2\'-3"×2\'-2"×5\'-9"', kind: 'san' });
+        B.labels.push({ p: [9.22, yB + frH + 0.25, zFrMid], text: 'FRIDGE · 3\'-0"×2\'-4"×5\'-10.5"', kind: 'san' });
 
         // 5. OVERHEAD SAGE SHAKER WALL CABINETS
         if (wh >= 5.5) {
@@ -2156,15 +2285,19 @@
             });
           }
 
-          // East Overhead Sage Shaker Cabinets: Continuous from above Washbasin WB-6 (Z = 0.80) till Fridge (Z = zFr0 = 9.54)!
+          // East Overhead Sage Shaker Cabinets: Z=0.80..zFr0 + recessed bridge over Fridge + 1'-6" bay beside doorway
           B.box(9.20, yB + 5.08, 0.80, 10.39, yB + ohTop, zFr0, C.sageCab);
-          addShakerDoorsZ(B, 9.20, -1, 0.84, zFr0 - 0.04, yB + 5.14, yB + ohTop - 0.06, 6, false);
+          addShakerDoorsZ(B, 9.20, -1, 0.84, zFr0 - 0.04, yB + 5.14, yB + ohTop - 0.06, 5, false);
           B.glowBox(9.32, yB + 5.04, 0.88, 10.25, yB + 5.08, zFr0 - 0.08, C.ledWarm);
-          // Matching recessed 1'-2" deep Sage Shaker bridge cabinet above 5'-9" Fridge (with 3" ventilation clearance)
-          if (ohTop > 6.15) {
-            B.box(9.20, yB + 6.00, zFr0, 10.39, yB + ohTop, zFr1, C.sageCab);
-            addShakerDoorsZ(B, 9.20, -1, zFr0 + 0.05, zFr1 - 0.05, yB + 6.06, yB + ohTop - 0.06, 2, false);
+          // Matching recessed 1'-2" deep Sage Shaker bridge cabinet above 5'-10.5" Fridge (with ~2.7" vent clearance)
+          if (ohTop > 6.25) {
+            B.box(9.20, yB + 6.10, zFr0, 10.39, yB + ohTop, zFr1, C.sageCab);
+            addShakerDoorsZ(B, 9.20, -1, zFr0 + 0.05, zFr1 - 0.05, yB + 6.16, yB + ohTop - 0.06, 2, false);
           }
+          // Matching 1'-6" overhead cabinet between Fridge and kitchen entrance (Z: zFr1..12.28)
+          B.box(9.20, yB + 5.08, zFr1, 10.39, yB + ohTop, 12.28, C.sageCab);
+          addShakerDoorsZ(B, 9.20, -1, zFr1 + 0.04, 12.24, yB + 5.14, yB + ohTop - 0.06, 1, false);
+          B.glowBox(9.32, yB + 5.04, zFr1 + 0.08, 10.25, yB + 5.08, 12.20, C.ledWarm);
         }
 
         // 6. WOVEN HONEY-RATTAN DOME CEILING PENDANT LIGHT
@@ -3266,8 +3399,12 @@
           }
         }
 
+        // Full Verandah to Gate dimensions (from main door wall Z=37.98 to sliding gate Z=50.83)
+        B.addDim([0.375, yF + 0.16, 47.60], [10.44, yF + 0.16, 47.60], "10'-1\" W");
+        B.addDim([5.40, yB + 0.18, 37.98], [5.40, yB + 0.18, 50.83], "VERANDAH TO GATE 12'-10\"");
+        B.addDim([1.05, yF + 0.16, 41.79], [1.05, yF + 0.16, 50.83], "9'-0\" SETBACK");
         B.labels.push(
-          { p: [6.0, yB + 1.0, 47.4], text: "FRONT COURTYARD / CAR PARKING (9'-0\")", kind: 'room' },
+          { p: [5.40, yB + 1.0, 44.5], text: "VERANDAH (10'-1\"×12'-10\" TO GATE)", kind: 'room' },
           { p: [5.9, yF + 4.65, 50.4], text: "SLIDING METAL GATE · 9'-3\" (4' MAX)", kind: 'doorDim' },
           { p: [16.8, yF + 4.55, 50.6], text: "4'-0\" METAL GRILL WALL", kind: 'doorDim' }
         );
@@ -3350,8 +3487,10 @@
         addRightTriangleMandir(B, yB, wh);
         // Floor-to-ceiling Warm Oak & Woven Rattan Cane Split Shutter dividing Guest Room & Lobby (7'-11" span)
         addGuestLobbyRattanSplitShutter(B, yB, wh);
-        // 6-Seater Dining Table (6'-0" × 3'-0") + 6 Chairs in Ground Floor Lobby
+        // 6-Seater Dining Table (5'-6" × 3'-0") + 6 Chairs in Ground Floor Lobby
         addGFDining6Seater(B, yB, wh);
+        // Calibrated 5-Seater L-Shaped Sectional Sofa (8'-6" × 6'-6") + Coffee Table in NE Lobby Nook
+        addGFLobbyLShapedSofa(B, yB, wh);
         // Guest Room: True-to-Scale Urban Ladder Ophelia 3-Seater (Monochrome Paisley) + Edward 2-Seater (Cobalt) + Lamps on 3 Sides!
         addGFGuestSofasAndLamps(B, yB, wh);
 
@@ -3393,7 +3532,10 @@
         B.addDoorDim([8.50, yB + 2.70, 18.60], [8.50, yB + 2.70, 24.10], "6-SEATER 5'-6\" L (N-S)");
         B.addDoorDim([8.50, yB + 2.70, 18.60], [11.50, yB + 2.70, 18.60], "DINING 3'-0\" W");
         B.addDoorDim([4.375, yB + 0.22, 21.35], [7.38, yB + 0.22, 21.35], "3'-0\" CLEAR FROM STORAGE");
-        B.addDoorDim([12.62, yB + 0.22, 21.35], [22.125, yB + 0.22, 21.35], "9'-6\" OPEN SPACE (E)");
+        B.addDoorDim([12.62, yB + 0.22, 20.42], [16.05, yB + 0.22, 20.42], "3'-5\" AISLE (DINING ↔ LOUNGE)");
+        B.addDoorDim([20.65, yB + 2.85, 14.81], [20.65, yB + 2.85, 23.31], "L-SOFA 8'-6\" (E)");
+        B.addDoorDim([15.53, yB + 2.85, 16.20], [22.03, yB + 2.85, 16.20], "L-SOFA 6'-6\" (N)");
+        B.addDoorDim([20.65, yB + 0.22, 23.31], [20.65, yB + 0.22, 26.17], "2'-10\" CLEAR TO MANDIR");
         B.addDoorDim([10.00, yB + 0.22, 12.70], [10.00, yB + 0.22, 17.48], "4'-9\" CLEAR (N)");
         B.addDoorDim([10.00, yB + 0.22, 25.22], [10.00, yB + 0.22, 29.17], "3'-11\" CLEAR TO SLIDER (S)");
         // Guest Room Urban Ladder Flipped 3+2+1 Sofa True Dimensions + Remaining Space
@@ -3458,7 +3600,10 @@
         B.wallZ(12.85, 13.24, 12.32, 14.58, yB, wh);
         B.wallX(12.85, 22.125, 14.21, 14.58, yB, wh);
 
-        B.wallX(0.375, 22.125, 29.17, 29.55, yB, wh, [HD(9.18, 12.18, true, 1, "D10 · 3'-0\"×7'-0\" LVL OAK", { leafCol: C.lvlOak, ang: 2.88 })]);
+        // Front bedroom north wall with 3'-0" x 2'-0" desk alcove carved out of Lobby at NE corner
+        B.wallX(0.375, 19.125, 29.17, 29.55, yB, wh, [HD(9.18, 12.18, true, 1, "D10 · 3'-0\"×7'-0\" LVL OAK", { leafCol: C.lvlOak, ang: 2.88 })]);
+        B.wallZ(18.75, 19.125, 27.17, 29.55, yB, wh);
+        B.wallX(18.75, 22.125, 27.17, 27.55, yB, wh);
         B.wallZ(8.42, 9.18, 29.55, 41.03, yB, wh, [D(29.55, 34.58)]); // 5'-0" OP to Dress
         B.wallX(0.375, 5.74, 36.59, 36.97, yB, wh);
         B.wallZ(5.37, 5.74, 34.58, 36.97, yB, wh);
@@ -3489,6 +3634,14 @@
         // 1st Floor Lobby Reading Nook + Big L-Shaped Bookshelves on Walls Adjoining Front Room!
         addFFReadingNook(B, yB, wh);
         addKingBed(B, 22.125, 35.28, yB, 'BD-3');
+        // Built-in 3'-0" x 2'-0" study desk inside NE alcove (X: 19.125..22.125, Z: 27.55..29.55)
+        B.box(19.125, yB + 2.30, 27.55, 22.125, yB + 2.55, 29.55, C.oakCounter, C.oakTop);
+        B.box(19.125, yB, 27.55, 19.25, yB + 2.30, 29.45, C.oakCounter);
+        B.box(22.00, yB, 27.55, 22.125, yB + 2.30, 29.45, C.oakCounter);
+        // Tucked study chair facing north into alcove (clear of north bedside table at Z=30.98)
+        B.box(19.95, yB, 28.90, 21.15, yB + 1.55, 30.10, C.pillow);
+        B.box(19.95, yB + 1.55, 29.95, 21.15, yB + 2.75, 30.10, C.pillow);
+        B.labels.push({ p: [20.625, yB + 3.05, 28.55], text: 'DESK 3\'×2\'', kind: 'tag' });
         addTV(B, 9.18, 35.85, 10.23, 39.45, yB, wh);
 
         B.labels.push(
@@ -3518,17 +3671,21 @@
         B.addDoorDim([9.18, yB + 7.25, 12.50], [12.18, yB + 7.25, 12.50], "D7 3'-0\"×7'-0\"");
         B.addDoorDim([9.45, yB + 0.18, 0.76], [9.45, yB + 0.18, 9.32], "8'-7\" CLEAR TO N WALL");
         B.addDoorDim([13.24, yB + 0.18, 13.95], [22.125, yB + 0.18, 13.95], "8'-11\" STUDY WALL LEFT");
+        // 1F Front Bedroom room + desk alcove interior dimensions
         B.addDoorDim([9.18, yB + 7.25, 29.36], [12.18, yB + 7.25, 29.36], "D10 3'-0\"×7'-0\"");
-        B.addDoorDim([15.18, yB + 0.18, 29.85], [22.125, yB + 0.18, 29.85], "6'-11\" WALL LEFT (N)");
+        B.addDoorDim([12.18, yB + 0.18, 29.85], [19.125, yB + 0.18, 29.85], "6'-11\" WALL (N)");
+        B.addDoorDim([19.125, yB + 2.85, 28.55], [22.125, yB + 2.85, 28.55], "DESK 3'-0\" W");
+        B.addDoorDim([19.38, yB + 2.85, 27.55], [19.38, yB + 2.85, 29.55], "2'-0\" D");
+        B.addDoorDim([21.50, yB + 0.18, 27.55], [21.50, yB + 0.18, 30.98], "3'-5\" TO BED TABLE");
+        B.addDoorDim([14.40, yB + 0.18, 29.55], [14.40, yB + 0.18, 41.03], "11'-6\" DEPTH");
         B.addDoorDim([5.92, yB + 7.25, 34.40], [8.42, yB + 7.25, 34.40], "D9 2'-6\"×7'-0\"");
         B.addDoorDim([8.15, yB + 0.18, 37.08], [8.15, yB + 0.18, 41.03], "3'-11\" WALL LEFT (E)");
-        // 1st Floor Reading Nook & Big Bookshelves Dimensions + Space Left in Lobby
-        B.addDoorDim([12.60, yB + 8.75, 28.58], [22.125, yB + 8.75, 28.58], "SHELF 9'-6\"×1'-2\"×8'-6\"");
-        B.addDoorDim([21.50, yB + 8.75, 20.00], [21.50, yB + 8.75, 28.00], "EAST SHELF 8'-0\"×1'-2\"×8'-6\"");
-        B.addDoorDim([14.20, yB + 0.24, 20.60], [20.40, yB + 0.24, 20.60], "NOOK 6'-2\"×6'-10\"");
-        B.addDoorDim([17.30, yB + 0.24, 14.58], [17.30, yB + 0.24, 20.00], "5'-5\" SPACE LEFT (N)");
-        B.addDoorDim([21.50, yB + 0.24, 14.58], [21.50, yB + 0.24, 20.00], "5'-5\" WALL LEFT (E)");
-        B.addDoorDim([11.19, yB + 0.24, 24.00], [14.20, yB + 0.24, 24.00], "3'-0\" LEFT (W) / 6'-0\" TO ARC");
+        // 1st Floor Flush Slim Open Bookshelf (hides desk cutout at Z=27.17) + Sofa next to Rear Room Wall (North)
+        B.addDoorDim([12.60, yB + 8.65, 27.60], [18.75, yB + 8.65, 27.60], "SLIM SHELF 6'-2\"×0'-11\"");
+        B.addDoorDim([14.50, yB + 3.05, 16.18], [20.50, yB + 3.05, 16.18], "SOFA 6'-0\"×2'-9\"");
+        B.addDoorDim([14.20, yB + 0.24, 21.90], [20.40, yB + 0.24, 21.90], "NOOK 6'-2\"×6'-10\"");
+        B.addDoorDim([17.30, yB + 0.24, 21.90], [17.30, yB + 0.24, 27.17], "5'-3\" CLEAR TO WALL");
+        B.addDoorDim([11.19, yB + 0.24, 19.75], [14.20, yB + 0.24, 19.75], "3'-0\" LEFT (W) / 6'-0\" TO ARC");
       }
 
       // ---- Build Second Floor (Rev 13: Replicated Rear Bedroom Suite + Dress + Styled Bath!)
@@ -4699,6 +4856,14 @@
         addHoneyRing(5.60, y1 + 7.40, 1.60, 1.86, 41.88, 41.98);
         addHoneyRing(4.78, y2 + 6.00, 2.36, 2.62, 30.03, 30.13);
       }
+
+
+
+
+
+
+
+
 
 
 
