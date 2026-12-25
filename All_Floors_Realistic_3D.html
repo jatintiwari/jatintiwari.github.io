@@ -2501,21 +2501,19 @@
             B.poly([[p0[0], y0, p0[1]], [p1[0], y0, p1[1]], [p1[0], y1, p1[1]], [p0[0], y1, p0[1]]], sideCol, null, false);
           }
         };
-        // Step 1 wide curved bullnose apron (y = 0 .. r) blended smoothly into Step 1 + Step 2 white cylindrical scroll plinth (y = r .. 2r) bridged flush to stringer!
+        // Single clean curved bullnose starting step (y = 0 .. r) blended smoothly into Step 1 (no elevated pedestal!)
         addCylStep(vx - 0.04, vz + 0.04, 0.86, yB, yB + r, -Math.PI, Math.PI, 22, C.crispWhite, C.stairTread);
         B.box(x1 - 0.20, yB, zBot - 0.833, vx - 0.04, yB + r, vz + 0.04, C.crispWhite, C.stairTread, false);
-        addCylStep(vx, vz, 0.48, yB + r, yB + 2 * r, -Math.PI, Math.PI, 22, C.crispWhite, C.crispWhite);
-        B.box(x1 - 0.055, yB + r, zBot - 0.833, vx, yB + 2 * r, vz, C.crispWhite, C.crispWhite, false);
-        // Smooth concave white stringer flare sweeping down from under Step 2-3 into the curved bullnose base
+        // Smooth concave white stringer flare sweeping cleanly down into Step 1 bullnose
         B.poly([
-          [x1, yB, zBot + 0.35], [x1, yB + 0.55, zBot - 0.40],
+          [x1, yB, zBot + 0.18], [x1, yB + 0.55, zBot - 0.40],
           [x1, yB + 1.45, zBot - 1.50], [x1, yB + 2.05, zBot - 1.50],
-          [x1, yB + 2 * r, zBot + 0.12]
+          [x1, yB + r, zBot + 0.04]
         ], C.crispWhite, null, false);
         B.poly([
-          [x1 - 0.055, yB + 2 * r, zBot + 0.12], [x1 - 0.055, yB + 2.05, zBot - 1.50],
+          [x1 - 0.055, yB + r, zBot + 0.04], [x1 - 0.055, yB + 2.05, zBot - 1.50],
           [x1 - 0.055, yB + 1.45, zBot - 1.50], [x1 - 0.055, yB + 0.55, zBot - 0.40],
-          [x1 - 0.055, yB, zBot + 0.35]
+          [x1 - 0.055, yB, zBot + 0.18]
         ], C.crispWhite, null, false);
         return [vx, vz];
       }
@@ -2644,13 +2642,13 @@
         addSweptTube(B, gfRailSmooth, RAIL_RX, RAIL_RY, 8, C.matteBlk, true, false);
         B.addRailBarrier(gfRailSmooth, STAIR_RAIL_H + 0.15, 0.65);
 
-        // Volute scroll baluster cluster rising cleanly out of the curved white bullnose pedestal (exact Ref Image 2 touch!)
+        // Volute scroll baluster cluster anchored cleanly right into Step 1 curved bullnose (no elevated pedestal!)
         const volPairs = [[1, 4], [7, 10], [13, 16]];
         for (const [iA, iB] of volPairs) {
           const vp = volPts[iA], vp2 = volPts[iB];
           const mx = (vp[0] + vp2[0]) / 2, mz = (vp[2] + vp2[2]) / 2;
-          const yPed = yB + 2 * r;
-          const yFk = yPed + 0.44;
+          const yPed = yB + r;
+          const yFk = yPed + FORK_STEM_H;
           const rHalf = Math.min(0.16, Math.hypot(vp2[0] - vp[0], vp2[2] - vp[2]) / 2);
           addSweptTube(B, [[mx, yPed - 0.04, mz], [mx, yFk + 0.005, mz]], BAR_R, BAR_R, 6, C.matteBlk, true, false);
           const lp = [[vp[0], vp[1], vp[2]]];
@@ -4886,6 +4884,7 @@
         addHoneyRing(5.60, y1 + 7.40, 1.60, 1.86, 41.88, 41.98);
         addHoneyRing(4.78, y2 + 6.00, 2.36, 2.62, 30.03, 30.13);
       }
+
 
 
 
